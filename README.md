@@ -4,7 +4,7 @@ A self-hosted **IaaS private cloud** being built on a single gaming PC: virtual 
 
 The project started during a summer 2026 internship and continues as a personal lab. It is built and documented step by step, with the reasoning, alternatives and trade-offs behind each decision, so the repository doubles as a learning log. **This repository only contains work that has actually been done**: code and configuration are added phase by phase, as each phase is built and verified.
 
-> **Status (November 2026):** phase 1 (the Proxmox host) is done. Everything after it is planned. See [Status](#status).
+> **Status (November 2026):** phases 1 (the Proxmox host) and 2 (the lab networks) are done. Everything after them is planned. See [Status](#status).
 
 ## What this project aims to demonstrate
 
@@ -77,7 +77,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 |---|---|---|
 | 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
 | 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memtest after the RAM upgrade still to run) |
-| 2. Network | SDN zone, VNets, isolation tests | 📌 |
+| 2. Network | SDN zone, VNets, isolation tests | ✅ 2026-11-28 |
 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |
 | 4. Config and CI/CD | Ansible roles, GitLab CI GitOps pipeline | 📌 |
@@ -93,7 +93,7 @@ The detailed table is [docs/ROADMAP.md](docs/ROADMAP.md). Verified results are l
 
 | Path | Content |
 |---|---|
-| `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), network interfaces example |
+| `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), network interfaces example, SDN zone and VNets script |
 | `docs/` | Phase guides, network and firewall design, ADRs, history, roadmap, journal |
 | `plan.md` | The full architecture plan: goals, resource budget, phases, exit criteria |
 
@@ -102,7 +102,7 @@ Folders such as `infra/`, `ansible/` and the API arrive with the phase that buil
 ## Documentation
 
 - [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
-- Phase guide: [1. Host](docs/phase-1-host.md)
+- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md)
 - [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
 - [Architecture diagrams](docs/diagrams.md): what is built today and the target network
 - [Architecture decision records](docs/adr/)

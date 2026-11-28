@@ -8,7 +8,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 |---|---|---|---|
 | 1 | 0. Prerequisites | Revoke v1 secrets, SSH key, GitLab repo + GitHub mirror, domain | 🟡 (domain bought; revocation to confirm) |
 | 2 | 1. Host | IP reservation, repos, admin + 2FA, key-only SSH, firewall, `lab` pool, IOMMU | ✅ 2026-11-28, exit checklist verified ([journal](journal.md)) |
-| 3 | 2. Network | SDN zone, VNets (add `vk8s` 10.20.5.0/24 for K1), isolation tests | 📌 |
+| 3 | 2. Network | SDN zone, VNets (add `vk8s` 10.20.5.0/24 for K1), isolation tests | ✅ 2026-11-28, five VNets; `vk8s` added with K1 |
 | 4 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 5 | 3. Images and bootstrap | Templates, tokens, first local apply, internal DNS | 📌 |
 | 6 | 4. Config and CI/CD | Ansible, GitLab CI GitOps pipeline, state split | 📌 |

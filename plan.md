@@ -117,7 +117,7 @@ flowchart TB
 - Client VM quotas: 1–4 vCPU, 512–8192 MB, 20 GB disk, `vapp` network only.
 
 ### 4.2 Networking, DNS and TLS
-- SDN zone `lab` (simple, dnsmasq DHCP, pve IPAM), 5 VNets `10.20.{0..4}.0/24`, gateway `.1` and SNAT on the host (`host/sdn.sh`). Detailed reasoning: [docs/network-design.md](docs/network-design.md).
+- SDN zone `lab` (simple, dnsmasq DHCP, pve IPAM), 5 VNets `10.20.{0..4}.0/24`, gateway `.1` and SNAT on the host (`host/sdn-lab.sh`). Detailed reasoning: [docs/network-design.md](docs/network-design.md).
 - Proxmox firewall: inbound DROP at cluster level, per-role security groups attached by Terraform. At home, use `host/cluster.home.fw`.
 - **Domain (decided: buy one)**. Domain: **`ahmedyassinehajjaji.dev`** (bought 2026-10-18). Layout:
   - `ahmedyassinehajjaji.dev`: public portfolio or README page (optional), the link you put on your CV.
@@ -253,7 +253,7 @@ Each phase ends with a verifiable **checkpoint** and an entry in `docs/journal.m
 |---|---|---|
 | **0. Prerequisites** | Revoke v1 secrets, `lab_admin` SSH key, GitLab repository + GitHub push mirror, password manager; restore `.gitlab-ci.yml` and `.gitignore` (missing from this folder); buy the domain | Clean `git log`, no secrets (`gitleaks detect`); mirror visible on GitHub |
 | **1. Host** | [docs/phase-1-host.md](docs/phase-1-host.md): host IP reservation, repositories, admin account + 2FA, SSH, firewall, `lab` pool, IOMMU check | Host on its fixed IP; root SSH refused; firewall enabled |
-| **2. Network** | docs/phase-2-network.md: IP forwarding, `sdn.sh`, laptop static route, isolation tests with two throwaway containers | DHCP and Internet on test containers; isolation table matches expectations |
+| **2. Network** | docs/phase-2-network.md: IP forwarding, `sdn-lab.sh`, laptop static route, isolation tests with two throwaway containers | DHCP and Internet on test containers; isolation table matches expectations |
 | **2b. Remote access** | docs/phase-2b-remote-access.md: Tailscale on the host as a subnet router for `10.20.0.0/16`, tag `lab`, access policy, firewall trusts the laptop's Tailscale address only | SSH and web UI work from a phone hotspot; another tailnet device is refused |
 | **3. Images and bootstrap** | Templates, Proxmox tokens, single local apply (ADR-002); internal DNS (Unbound on `proxy-01`) for `lab.ahmedyassinehajjaji.dev` | Core VMs created, `ci-01` registered |
 | **4. Config and CI/CD** | Ansible `baseline`, `runner`; GitOps pipeline; state split `infra/` + `clients/` | A change goes MR → plan → apply |
