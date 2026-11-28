@@ -50,7 +50,7 @@ flowchart TB
   k3s -.->|Argo CD sync| gitlab
 ```
 
-Details: [network design](docs/network-design.md) and the full [plan](plan.md).
+Details: [architecture diagrams](docs/diagrams.md) (current host state and target network, with the reasoning behind each), [network design](docs/network-design.md) and the full [plan](plan.md).
 
 ## Planned tech stack
 
@@ -104,6 +104,7 @@ Folders such as `infra/`, `ansible/` and the API arrive with the phase that buil
 - [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
 - Phase guide: [1. Host](docs/phase-1-host.md)
 - [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
+- [Architecture diagrams](docs/diagrams.md): what is built today and the target network
 - [Architecture decision records](docs/adr/)
 - [History and lessons from version 1](docs/HISTORY.md)
 - [Lab journal](docs/journal.md)
