@@ -25,3 +25,65 @@ One entry per working session: what was done, what was observed (command and use
 - Done: installed `cluster.home.fw` as the datacenter firewall.
 - Observed: `pve-firewall status` → `Status: enabled/running`.
 - Next action: confirm web UI and SSH still work in a new session, tick the Phase 1 exit list, start Phase 2.
+
+## 2026-11-28 — Phase 1: exit-checklist verification (after BIOS update and RAM upgrade)
+- Done: re-ran every Phase 1 check as root.
+- Observed:
+  - `pve-manager/9.2.21`, kernel `7.0.14-25-pve`. Repos: `pve-enterprise` and `ceph` set to `Enabled: no`; `pve-no-subscription` and Debian security active. `apt update` clean, but **112 packages upgradable**.
+  - Users `ahmed@pam` and `root@pam` enabled; ACL `/ Administrator ahmed@pam`; pool `lab` exists.
+  - `sshd -T`: `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`.
+  - `pve-firewall status`: `enabled/running`.
+  - `vmbr0` 192.168.8.10/24, MAC `d8:43:ae:4f:6e:8b`. RAM 4 x 16 GB at 3200 MT/s (62 GiB usable). EFI boot order: proxmox (0004) first.
+  - Phase 2 pre-checks: `net.ipv4.ip_forward = 1`; no SDN zone yet.
+- Problem / cause / fix: first run done as `ahmed` failed with `command not found`, because `/usr/sbin` is not in a normal user's PATH; re-ran after `sudo -i`.
+- Then: `apt full-upgrade` installed the 112 updates (incl. systemd, libc, shim-signed). `pveum user tfa list` shows a TOTP entry for both `ahmed@pam` and `root@pam`. Note: 2FA lives in `/etc/pve/priv/tfa.cfg`, so `pveum user list` does not show it.
+- Note: Debian 13 has no rsyslog by default, so there is no `/var/log/auth.log`; sudo records are read with `journalctl _COMM=sudo`.
+- After reboot: `pve-manager/9.3.1`, running kernel `7.0.14-30-pve`, 0 packages upgradable, firewall `enabled/running` on its own at boot.
+- Router: reservation of 192.168.8.10 for `d8:43:ae:4f:6e:8b` confirmed in the GL.iNet admin page.
+- Result: Phase 1 exit list complete. Only open item: memory test after the RAM upgrade.
+
+## 2026-11-28 — Phase 2: SDN zone and five VNets (steps 1–2)
+- Done: ran `host/sdn-lab.sh` as root.
+- Observed: `net.ipv4.ip_forward = 1` already. `apt install dnsmasq` created the boot link `multi-user.target.wants/dnsmasq.service`, then `systemctl disable --now dnsmasq` removed it. `SDN applied. Interfaces present: vapp vdata vllm vops vpub`. Gateways `10.20.0.1`–`10.20.4.1/24` present, state `UNKNOWN` (bridges with no ports yet, normal). Only `dnsmasq@lab.service` running; the global `dnsmasq.service` is not.
+- Lesson: the VNets need their own DHCP server because DHCP is a broadcast and never crosses the host, so the Beryl cannot serve them; the default global dnsmasq must be off or it would answer on `vmbr0` as a rogue DHCP server. (Blog post candidate.)
+- Next action: step 3, laptop route to 10.20.0.0/16.
+
+## 2026-11-28 — Phase 2: laptop route (step 3)
+- Done: `nmcli connection modify "FB5" +ipv4.routes "10.20.0.0/16 192.168.8.10"` on the laptop (Linux, Wi-Fi profile FB5).
+- Problem / cause / fix: `ping 10.20.1.1` gave 100% loss. `ip route get 10.20.1.1` showed `via 192.168.8.1`: `nmcli modify` only saves the profile, it does not apply it. Fixed with `nmcli connection up "FB5"`; route then `via 192.168.8.10` (longest prefix match beats the default route).
+- Observed: `ping -c3 10.20.1.1` 3/3 replies, ~2.8 ms (Wi-Fi to the Beryl, then cable to pve1).
+- Next action: step 4, test containers on vapp and vdata.
+
+## 2026-11-28 — Phase 2: test containers (step 4)
+- Done: downloaded `debian-13-standard_13.6-1_amd64.tar.zst`; created unprivileged LXC 9901 `t-app` on `vapp` and 9902 `t-data` on `vdata` (pool `lab`, 256 MB, 2 GB, DHCP, `firewall=1`).
+- Observed: t-app `10.20.1.100/24`, t-data `10.20.2.100/24` (first address of each DHCP range, served by `dnsmasq@lab`). From t-app: `ping 1.1.1.1` OK (ttl 50, ~11 ms), `ping deb.debian.org` OK (resolves to Fastly 151.101.66.132): routing, SNAT and DNS work.
+- Warning: `Systemd 257 detected. You may need to enable nesting.` Harmless for these tests; real containers would need `--features nesting=1` (tradeoff: more of /proc and /sys exposed to the container).
+- Next action: step 5, isolation test without container firewalls.
+
+## 2026-11-28 — Phase 2: baseline isolation test (step 5)
+- Done: pinged t-data (`10.20.2.100`) with no container firewall enabled.
+- Observed: from t-app `ttl=63`, 0.07 ms, 2/2; from laptop `ttl=63`, 2–4 ms, 2/2. Both work.
+- Why: VNets are separate Layer-2 segments, but pve1 routes between them (`ip_forward = 1`). The datacenter `policy_in: DROP` protects pve1's own services (traffic *to* the host), not traffic the host *forwards* to guests; guests are only filtered once their own firewall is enabled. Lesson: separate networks are not isolation; firewall rules are. TTL 63 = exactly one routing hop (pve1).
+- Answers a network-design.md open question: laptop -> VM works through the static route and the reply is not broken by SNAT (SNAT only rewrites new outgoing connections; replies follow conntrack).
+- Next action: step 6, enable the firewall on t-data.
+
+## 2026-11-28 — Phase 2: firewall on t-data (step 6)
+- Done: created `/etc/pve/firewall/9902.fw` (`enable: 1`, `policy_in: DROP`, `GROUP sg-admin`).
+- Observed: t-app -> t-data ping 0/2 (dropped); laptop -> t-data ping 2/2 (`sg-admin` allows ICMP from 192.168.8.0/24). `nmap -Pn -p 22,80,443,3900,8080` from t-app: all `filtered`.
+- Why: the firewall matches packet fields, not "who is on the LAN": source 192.168.8.207 matches `-source 192.168.8.0/24`, source 10.20.1.100 matches nothing, so `policy_in: DROP` applies. Works only because inbound traffic from the laptop is not NATed.
+- Note: `Host is up.` in nmap is not evidence: `-Pn` tells nmap to assume it.
+- Finding (information leak, blog post candidate): from t-app, `ping -c6 10.20.2.150` (empty address) returns `From 10.20.1.1 Destination Host Unreachable`, while t-data (filtered) stays silent. pve1 answers ARP-failure with ICMP unreachable; t-data answers pve1's ARP (Layer 2, not filtered by the IP firewall), so no error is sent. A scanner on another VNet can therefore enumerate live hosts: silence = alive, unreachable = empty. A first test with `-c2 -W2` was too short to see it (ARP gives up after ~3 s). Accepted for now (attacker must already be inside a VNet); possible fixes for the DevSecOps phase: host OUT rule dropping ICMP host-unreachable towards the VNets, or a VNet-level forward firewall.
+
+| From -> to | Before firewall | After firewall | Expected after |
+|---|---|---|---|
+| t-app -> t-data (ping) | allowed | blocked | blocked |
+| laptop -> t-data (ping) | allowed | allowed | allowed |
+| t-app -> t-data (nmap 22,80,443,3900,8080) | not tested | filtered | filtered |
+| t-app -> Internet (ping 1.1.1.1) | allowed | allowed | allowed |
+
+- Next action: step 7, clean up the test containers.
+
+## 2026-11-28 — Phase 2: clean up (step 7) and exit
+- Done: stopped and destroyed 9901 and 9902 (`vm-9901-disk-0`, `vm-9902-disk-0` removed from local-lvm), removed `9902.fw`; `pct list` empty. Debian 13 template kept in `local`.
+- Result: Phase 2 exit list complete. Open item carried forward: ICMP host-unreachable leak (see step 6 entry), to revisit in the DevSecOps phases.
+- Next action: memtest when the PC can be left alone; then Phase 2b (remote access).

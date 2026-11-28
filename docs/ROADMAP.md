@@ -1,14 +1,14 @@
 # Roadmap
 
-> Phases and checkpoints come from [plan.md §7](../plan.md); the Kubernetes track (K1 to K3) is described in the plan. Updated 2026-11-27.
+> Phases and checkpoints come from [plan.md §7](../plan.md); the Kubernetes track (K1 to K3) is described in the plan. Updated 2026-11-28.
 
 Legend: ✅ done · 🟡 in progress · 📌 planned
 
 | Order | Phase | Content | Status |
 |---|---|---|---|
 | 1 | 0. Prerequisites | Revoke v1 secrets, SSH key, GitLab repo + GitHub mirror, domain | 🟡 (domain bought; revocation to confirm) |
-| 2 | 1. Host | IP reservation, repos, admin + 2FA, key-only SSH, firewall, `lab` pool, IOMMU | 🟡 firewall enabled, SSH key-only, GPU alone in IOMMU group 16; exit checklist left |
-| 3 | 2. Network | SDN zone, VNets (add `vk8s` 10.20.5.0/24 for K1), isolation tests | 📌 |
+| 2 | 1. Host | IP reservation, repos, admin + 2FA, key-only SSH, firewall, `lab` pool, IOMMU | ✅ 2026-11-28, exit checklist verified ([journal](journal.md)) |
+| 3 | 2. Network | SDN zone, VNets (add `vk8s` 10.20.5.0/24 for K1), isolation tests | ✅ 2026-11-28, five VNets; `vk8s` added with K1 |
 | 4 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 5 | 3. Images and bootstrap | Templates, tokens, first local apply, internal DNS | 📌 |
 | 6 | 4. Config and CI/CD | Ansible, GitLab CI GitOps pipeline, state split | 📌 |
@@ -27,7 +27,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 
 ## Hardware
 
-- 64 GB RAM installed and working at 3200 MT/s (2026-11-25); overnight memtest still pending.
+- 64 GB RAM installed and working at 3200 MT/s (2026-11-25); memtest still pending (tracked in the Phase 1 exit list; not blocking Phase 2, must pass before any VM stores real data).
 - BIOS updated to 7C56v1M2 (2026-11-25); IOMMU still verified.
 - Second SSD and backup HDD: confirm what is installed before phase 4b.
 

@@ -27,7 +27,7 @@ flowchart LR
   box -. Wi-Fi .- beryl
   beryl -. Wi-Fi .- laptop
 
-  subgraph pve1["pve1.home.arpa · Proxmox VE 9.2 · Ryzen 7 5800X3D, 64 GB"]
+  subgraph pve1["pve1.home.arpa · Proxmox VE 9.3 · Ryzen 7 5800X3D, 64 GB"]
     direction TB
     nic["nic1 → vmbr0<br/>192.168.8.10/24"]
     fw{{"Datacenter firewall<br/>cluster.home.fw<br/>inbound DROP<br/>management = 192.168.8.0/24"}}
@@ -58,7 +58,7 @@ Details and checkpoints: [phase-1-host.md](phase-1-host.md), [firewall-explained
 
 ## 2. Target: the lab network (the plan)
 
-> **This is the plan, not the current state.** Only the green boxes exist. Everything grey is built from Phase 2 onwards; see the [roadmap](ROADMAP.md).
+> **Part plan, part current state.** Green boxes are built and tested (the SDN zone and its five VNets exist since Phase 2). Grey boxes, including every VM and the `vk8s` network, are planned; see the [roadmap](ROADMAP.md).
 
 **What it shows.** How the single host will be split into isolated networks: one Proxmox SDN zone with one VNet per trust level (public, application, data, operations, Kubernetes, LLM), each a `/24` with its gateway at `.1` on the host, DHCP from dnsmasq, and SNAT to the Internet. The machines listed inside each VNet are the ones in the [plan](../plan.md), with their planned fixed addresses.
 
@@ -82,7 +82,7 @@ flowchart TB
   subgraph pve1["pve1 · Proxmox VE 9 · 192.168.8.10"]
     vmbr0["vmbr0 bridge<br/>192.168.8.10"]
     fw{{"Proxmox firewall<br/>inbound DROP by default<br/>sg-* groups per VM"}}
-    subgraph zone["SDN zone lab (planned): simple, dnsmasq DHCP, pve IPAM · gateway .1 + SNAT on the host"]
+    subgraph zone["SDN zone lab (built 2026-11-28): simple, dnsmasq DHCP, pve IPAM · gateway .1 + SNAT on the host"]
       direction LR
       subgraph vpub["vpub 10.20.0.0/24"]
         proxy["proxy-01 .10<br/>Caddy + console"]
@@ -99,7 +99,7 @@ flowchart TB
         ci["ci-01 .10<br/>GitLab runner"]
         sec["sec-01 .12<br/>Wazuh"]
       end
-      subgraph vk8s["vk8s 10.20.5.0/24"]
+      subgraph vk8s["vk8s 10.20.5.0/24 (planned, K1)"]
         k3s["k3s-01..03<br/>k3s cluster"]
       end
       subgraph vllm["vllm 10.20.4.0/24"]
@@ -121,9 +121,16 @@ flowchart TB
   classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b
   classDef planned fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 4,color:#424242
   classDef gate fill:#fff3cd,stroke:#b8860b,color:#1b1b1b
-  class beryl,vmbr0 done
+  class beryl,vmbr0,laptop done
+  style zone fill:#eef7ef,stroke:#2e7d32
+  style vpub fill:#d4edda,stroke:#2e7d32
+  style vapp fill:#d4edda,stroke:#2e7d32
+  style vdata fill:#d4edda,stroke:#2e7d32
+  style vops fill:#d4edda,stroke:#2e7d32
+  style vllm fill:#d4edda,stroke:#2e7d32
+  style vk8s fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 4
   class fw gate
-  class ts,laptop,proxy,hp,api,vms,s3,ci,sec,k3s,llm planned
+  class ts,proxy,hp,api,vms,s3,ci,sec,k3s,llm planned
 ```
 
-The firewall hexagon exists today (Phase 1), but the per-VM `sg-*` groups only apply once VMs exist. Reasoning and alternatives for every network choice: [network-design.md](network-design.md).
+The firewall hexagon exists today (Phase 1). Phase 2 proved it is the only thing separating the VNets: with a guest firewall and `sg-admin`, traffic from another VNet is dropped. Reasoning and alternatives for every network choice: [network-design.md](network-design.md).

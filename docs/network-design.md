@@ -1,6 +1,6 @@
 # Network design: choices and reasons
 
-Status: designed and coded (`host/sdn.sh`, `host/cluster.home.fw`, `infra/`), **not yet deployed**. Every claim marked *(verify)* must be tested in Phase 2 before it is trusted.
+Status: the host firewall (`host/cluster.home.fw`, Phase 1) and the SDN zone with its five VNets (`host/sdn-lab.sh`, Phase 2) are **deployed and tested** (2026-11-28, see the [journal](journal.md)). The `vk8s` VNet and the VMs are still planned. Claims still marked *(verify)* have not been tested yet.
 
 Diagrams: [current host state and target lab network](diagrams.md).
 
@@ -47,8 +47,8 @@ Internet
 ## 4. Things I am not certain about *(verify in Phase 2)*
 
 - Does the Beryl's DNS resolve `pve1.home.arpa`? If not, add a local DNS record on the router or use `/etc/hosts` on the workstation.
-- Does SNAT on `vapp` also rewrite traffic going to `192.168.8.0/24`? That affects whether replies to your laptop work as expected; the static route may need a SNAT exemption for the LAN.
-- Is VNet-to-VNet traffic really blocked? VNets are routed by the host, so isolation depends entirely on the VM firewall groups. Test every pair with `nmap` from a test VM; do not assume.
+- ~~Does SNAT on `vapp` also rewrite traffic going to `192.168.8.0/24`?~~ **Answered in Phase 2:** the laptop reaches a container through the static route and the replies come back normally, and the container sees the laptop's real address (which is what lets `sg-admin` match it). SNAT only rewrites new connections that a VM starts towards the outside.
+- ~~Is VNet-to-VNet traffic really blocked?~~ **Answered in Phase 2:** no, not by itself. Without a guest firewall, `vapp` reached `vdata` freely; with the guest firewall on (`policy_in: DROP` + `sg-admin`), ping was dropped and `nmap` showed every port `filtered`. Isolation comes from the firewall, not from the VNets. Side finding: the host answers `Destination Host Unreachable` for empty addresses but stays silent for firewalled hosts, so a scanner on another VNet can tell which addresses are in use. Accepted for now; revisit in the security phases.
 - Does the Wi-Fi repeater link throttle admin traffic or restart often? A wired connection to the box would remove this unknown if it becomes a problem.
 
 ## 5. Phase 2 checks (summary)
