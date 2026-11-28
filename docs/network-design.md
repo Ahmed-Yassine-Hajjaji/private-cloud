@@ -2,6 +2,8 @@
 
 Status: designed and coded (`host/sdn.sh`, `host/cluster.home.fw`, `infra/`), **not yet deployed**. Every claim marked *(verify)* must be tested in Phase 2 before it is trusted.
 
+Diagrams: [current host state and target lab network](diagrams.md).
+
 ## 1. Layers at a glance
 
 ```
