@@ -1,0 +1,19 @@
+# Host /etc/network/interfaces (dedicated server with one public IP)
+# Replace <NIC>, <PUBLIC_IP>, <PREFIX>, <GATEWAY> with the provider's values.
+auto lo
+iface lo inet loopback
+
+iface <NIC> inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+    address <PUBLIC_IP>/<PREFIX>
+    gateway <GATEWAY>
+    bridge-ports <NIC>
+    bridge-stp off
+    bridge-fd 0
+    # Public HTTPS forwarded to the reverse proxy (proxy-01)
+    post-up   iptables -t nat -A PREROUTING -i vmbr0 -p tcp --dport 443 -j DNAT --to-destination 10.20.0.10:443
+    post-down iptables -t nat -D PREROUTING -i vmbr0 -p tcp --dport 443 -j DNAT --to-destination 10.20.0.10:443
+
+source /etc/network/interfaces.d/*

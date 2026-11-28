@@ -1,0 +1,55 @@
+# /etc/pve/firewall/cluster.fw -- datacenter firewall, home lab variant
+# Same as cluster.fw, but administration comes from the home LAN
+# (192.168.8.0/24) instead of the VPN (10.99.0.0/24).
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+# Replaces the auto-detected management network:
+# host SSH (22) and web UI (8006) only from these addresses.
+[IPSET management]
+192.168.8.0/24
+
+[RULES]
+# Host rules
+IN ACCEPT -source 10.20.3.10 -p tcp -dport 8006 # CI runner -> Proxmox API
+IN ACCEPT -source 10.20.1.10 -p tcp -dport 8006 # api-01 -> read state
+IN ACCEPT -source 192.168.8.0/24 -p icmp
+IN ACCEPT -i vpub -p udp -dport 67 # SDN DHCP
+IN ACCEPT -i vapp -p udp -dport 67
+IN ACCEPT -i vdata -p udp -dport 67
+IN ACCEPT -i vops -p udp -dport 67
+IN ACCEPT -i vllm -p udp -dport 67
+
+# Security groups attached to VMs by Terraform
+[group sg-admin]
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 22
+IN ACCEPT -source 192.168.8.0/24 -p icmp
+
+[group sg-proxy]
+IN ACCEPT -p tcp -dport 443
+
+[group sg-api]
+IN ACCEPT -source 10.20.0.10 -p tcp -dport 8080
+
+[group sg-s3]
+IN ACCEPT -source 10.20.1.0/24 -p tcp -dport 3900
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 3900
+
+[group sg-mon]
+IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 9090
+IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 3100
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 3000
+
+# Topic 2 and 3 groups
+[group sg-llm]
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 8000
+IN ACCEPT -source 10.20.1.0/24 -p tcp -dport 8000
+
+[group sg-sec]
+IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 1514:1515
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 443
+
+[group sg-honeypot]
+IN ACCEPT -p tcp -dport 2222
