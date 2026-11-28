@@ -1,0 +1,40 @@
+# Secrets: never commit these
+ansible/.vault_pass
+*.vault_pass
+.env
+*.env
+!*.env.j2
+*.key
+*.pem
+age.key
+keys.txt
+wg0.conf
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+.terraform.lock.hcl.bak
+
+# Build output
+backend/dist/
+frontend/dist/
+frontend/node_modules/
+frontend/.astro/
+__pycache__/
+*.pyc
+
+# LaTeX build files
+docs/dossier-latex/*.aux
+docs/dossier-latex/*.log
+docs/dossier-latex/*.out
+docs/dossier-latex/*.toc
+docs/dossier-latex/dossier.pdf
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

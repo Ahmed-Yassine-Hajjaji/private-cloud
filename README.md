@@ -1,0 +1,113 @@
+# Private cloud on Proxmox VE
+
+A self-hosted **IaaS private cloud** being built on a single gaming PC: virtual machines and S3 object storage on demand, like AWS EC2 and S3, plus a Kubernetes platform with GitOps, observability and a DevSecOps pipeline. The goal is to have everything **described as code** and changed through reviewed merge requests.
+
+The project started during a summer 2026 internship and continues as a personal lab. It is built and documented step by step, with the reasoning, alternatives and trade-offs behind each decision, so the repository doubles as a learning log. **This repository only contains work that has actually been done**: code and configuration are added phase by phase, as each phase is built and verified.
+
+> **Status (November 2026):** phase 1 (the Proxmox host) is nearly done. Everything after it is planned. See [Status](#status).
+
+## What this project aims to demonstrate
+
+- **Infrastructure as code**: Terraform (bpg/proxmox provider) for VMs, networks and per-VM firewall rules; Ansible for configuration; versioned host and image scripts.
+- **GitOps self-service**: a small API that never touches the infrastructure directly, but opens a merge request on a Terraform variables file ([ADR-003](docs/adr/003-gitops-self-service.md)).
+- **Security by design**: least-privilege API tokens split between plan and apply, a segmented network (one VNet per trust level), default-deny firewall, key-only SSH, no secrets in Git.
+- **Kubernetes platform**: k3s, Argo CD, Helm, kube-prometheus-stack, Loki, Alertmanager to Discord, Jenkins with a blocking Trivy scan, SOPS with age.
+- **Engineering discipline**: architecture decision records, an audit of version 1 (22 findings) that shaped this design, a lab journal, and an exit checklist before each phase moves on.
+
+## Target architecture
+
+This is the planned end state, not what is deployed today.
+
+```mermaid
+flowchart TB
+  user([User]) -->|HTTPS| proxy
+  admin([Admin laptop]) -->|SSH, web UI, Tailscale| pve
+  subgraph pve[Proxmox VE 9 host: gateways, NAT, firewall, DHCP]
+    subgraph vpub[vpub 10.20.0.0/24]
+      proxy[proxy-01<br/>Caddy + console]
+    end
+    subgraph vapp[vapp 10.20.1.0/24]
+      api[api-01<br/>Go API]
+      vms[vm-*<br/>client VMs]
+    end
+    subgraph vdata[vdata 10.20.2.0/24]
+      s3[s3-01<br/>Garage S3]
+    end
+    subgraph vops[vops 10.20.3.0/24]
+      ci[ci-01<br/>GitLab runner]
+    end
+    subgraph vk8s[vk8s 10.20.5.0/24]
+      k3s[k3s-01..03<br/>Argo CD, Prometheus,<br/>Loki, Jenkins]
+    end
+    subgraph vllm[vllm 10.20.4.0/24]
+      llm[llm-01<br/>RTX 4060, vLLM<br/>optional]
+    end
+  end
+  gitlab[(GitLab<br/>repo, CI, Terraform state)]
+  ci <-->|pipelines| gitlab
+  api -->|merge request| gitlab
+  proxy --> api
+  k3s -.->|Argo CD sync| gitlab
+```
+
+Details: [network design](docs/network-design.md) and the full [plan](plan.md).
+
+## Planned tech stack
+
+| Area | Tools |
+|---|---|
+| Virtualisation | Proxmox VE 9 (KVM), SDN (simple zone, dnsmasq DHCP), Proxmox firewall |
+| Infrastructure as code | Terraform with `bpg/proxmox`, cloud-init, Ansible |
+| CI/CD and GitOps | GitLab CI, Argo CD, Helm, Jenkins |
+| Kubernetes | k3s (1 server + 2 agents), Traefik, cert-manager |
+| Application | Go REST API, static web console, Caddy reverse proxy |
+| Storage and backups | Garage (S3-compatible), vzdump, offsite copy, tested restores |
+| Observability | Prometheus, Loki, Grafana, Alloy, Alertmanager to Discord |
+| Security | Least-privilege tokens, ansible-vault, SOPS + age, Trivy, Lynis, Wazuh, cosign and Kyverno |
+| Remote access | Tailscale subnet router (no public IP, no open ports) |
+| LLM (optional) | GPU passthrough, vLLM |
+
+**Hardware:** Ryzen 7 5800X3D (8 cores), 64 GB DDR4, 512 GB NVMe, RTX 4060 8 GB, behind a GL.iNet Beryl AX travel router.
+
+## Status
+
+Legend: ✅ done · 🟡 in progress · 📌 planned
+
+| Phase | Content | Status |
+|---|---|---|
+| 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
+| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | 🟡 exit checklist left |
+| 2. Network | SDN zone, VNets, isolation tests | 📌 |
+| 2b. Remote access | Tailscale subnet router | 📌 |
+| 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |
+| 4. Config and CI/CD | Ansible roles, GitLab CI GitOps pipeline | 📌 |
+| K1. Kubernetes | k3s, Argo CD, API Helm chart over HTTPS | 📌 |
+| K2. Observability | kube-prometheus-stack, Loki, Discord alerts | 📌 |
+| K3. DevSecOps pipeline | Jenkins, BuildKit, Trivy gate, SOPS + age | 📌 |
+| 4b. Backups | vzdump, offsite copy, timed restore | 📌 |
+| 5 to 11 | Vault, Keycloak, self-service v3, supply chain, policy as code, security ops, rebuild from Git | 📌 |
+
+The detailed table is [docs/ROADMAP.md](docs/ROADMAP.md). Verified results are logged in the [lab journal](docs/journal.md).
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), network interfaces example |
+| `docs/` | Phase guides, network and firewall design, ADRs, history, roadmap, journal |
+| `plan.md` | The full architecture plan: goals, resource budget, phases, exit criteria |
+
+Folders such as `infra/`, `ansible/` and the API arrive with the phase that builds them.
+
+## Documentation
+
+- [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
+- Phase guide: [1. Host](docs/phase-1-host.md)
+- [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
+- [Architecture decision records](docs/adr/)
+- [History and lessons from version 1](docs/HISTORY.md)
+- [Lab journal](docs/journal.md)
+
+## Security rule
+
+No secrets in this repository. Tokens and passwords live in a password manager, in masked CI variables, or in encrypted `ansible-vault` / SOPS files. Example files (`*.example`) contain placeholders only.
