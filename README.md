@@ -4,7 +4,7 @@ A self-hosted **IaaS private cloud** being built on a single gaming PC: virtual 
 
 The project started during a summer 2026 internship and continues as a personal lab. It is built and documented step by step, with the reasoning, alternatives and trade-offs behind each decision, so the repository doubles as a learning log. **This repository only contains work that has actually been done**: code and configuration are added phase by phase, as each phase is built and verified.
 
-> **Status (November 2026):** phase 1 (the Proxmox host) is nearly done. Everything after it is planned. See [Status](#status).
+> **Status (November 2026):** phase 1 (the Proxmox host) is done. Everything after it is planned. See [Status](#status).
 
 ## What this project aims to demonstrate
 
@@ -76,7 +76,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | Phase | Content | Status |
 |---|---|---|
 | 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
-| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | 🟡 exit checklist left |
+| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memtest after the RAM upgrade still to run) |
 | 2. Network | SDN zone, VNets, isolation tests | 📌 |
 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |

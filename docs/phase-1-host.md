@@ -164,11 +164,14 @@ Good result: the RTX 4060 VGA and its audio function sit alone in their group. I
 
 ## 8. Phase 1 exit criteria
 
-- [ ] Host IP reserved on the router
-- [ ] Repositories fixed, system up to date
-- [ ] Named admin account with TOTP; root has TOTP too
-- [ ] `lab` pool created
-- [ ] SSH by key only, root SSH refused
-- [ ] Datacenter firewall enabled with the home admin network
-- [ ] GPU IOMMU group recorded
-- [ ] Journal entry written
+Verified 2026-11-28 (see the journal entry of that date).
+
+- [x] Host IP reserved on the router
+- [x] Repositories fixed, system up to date
+- [x] Named admin account with TOTP; root has TOTP too
+- [x] `lab` pool created
+- [x] SSH by key only, root SSH refused
+- [x] Datacenter firewall enabled with the home admin network
+- [x] GPU IOMMU group recorded
+- [x] Journal entry written
+- [ ] Memory test passed after the RAM upgrade to 4 x 16 GB (added 2026-11-28; not blocking Phase 2, must pass before any VM stores real data)
