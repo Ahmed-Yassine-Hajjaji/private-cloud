@@ -76,7 +76,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | Phase | Content | Status |
 |---|---|---|
 | 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
-| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memtest after the RAM upgrade still to run) |
+| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memtest after the RAM upgrade failed at 3200 MT/s, retest at JEDEC speed pending) |
 | 2. Network | SDN zone, VNets, isolation tests | ✅ 2026-11-28 |
 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |

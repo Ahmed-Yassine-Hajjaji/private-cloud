@@ -27,7 +27,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 
 ## Hardware
 
-- 64 GB RAM installed and working at 3200 MT/s (2026-11-25); memtest still pending (tracked in the Phase 1 exit list; not blocking Phase 2, must pass before any VM stores real data).
+- 64 GB RAM installed and working at 3200 MT/s (2026-11-25); memtest **failed** on 2026-11-28 (91,281 errors around 46.1 GB, see the [journal](journal.md)); retest at JEDEC speed, then stick by stick if needed. Must pass before any VM stores real data.
 - BIOS updated to 7C56v1M2 (2026-11-25); IOMMU still verified.
 - Second SSD and backup HDD: confirm what is installed before phase 4b.
 

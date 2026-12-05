@@ -87,3 +87,12 @@ One entry per working session: what was done, what was observed (command and use
 - Done: stopped and destroyed 9901 and 9902 (`vm-9901-disk-0`, `vm-9902-disk-0` removed from local-lvm), removed `9902.fw`; `pct list` empty. Debian 13 template kept in `local`.
 - Result: Phase 2 exit list complete. Open item carried forward: ICMP host-unreachable leak (see step 6 entry), to revisit in the DevSecOps phases.
 - Next action: memtest when the PC can be left alone; then Phase 2b (remote access).
+
+## 2026-11-28 — Phase 1 follow-up: memory test after the RAM upgrade
+- Done: booted Memtest86+ v7.20 on pve1 with the 4 x 16 GB kit running at 3200 MT/s (XMP/DOCP profile on).
+- Observed: **failed** in pass 0, test #8, with 91,281 errors, all clustered around the 46.1 GB address.
+- Why it matters: RAM that returns wrong bits corrupts data silently (VM disks, ZFS/LVM metadata, the Proxmox cluster database). That is why the Phase 1 exit list says the memory test must pass before any VM stores real data.
+- Reading the result: errors grouped in one address range point to a single stick (or rank), or to the kit being unstable at its XMP speed with four sticks, rather than random noise across all memory. The address alone does not say which slot is at fault, because the memory controller interleaves addresses across both channels and ranks.
+- Plan: (1) retest with XMP/DOCP off (JEDEC default speed); if it passes, the problem is the overclock, not a stick, and the fix is a lower speed or looser timings. (2) If it still fails, test each stick alone in the same slot to find the faulty one and replace it under warranty.
+- Status: Phase 1 exit item "Memory test passed" stays open. Phases 1 and 2 remain usable for test containers that hold no real data.
+- Next action: JEDEC retest when the PC can be left alone for a few hours.
