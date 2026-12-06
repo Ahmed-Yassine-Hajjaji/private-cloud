@@ -246,3 +246,20 @@ Verified 2026-11-28 (see the journal entries of that date).
 - [x] Journal entry written
 
 If any result differs from the expected one, stop and paste the output here before moving on: an unexpected result in this phase is a design problem, not a detail.
+
+## 9. Known limitation: hosts can be discovered across networks
+
+Found during test 2 (journal, 2026-11-28, step 6) and accepted for now.
+
+From `t-app`, pinging an **empty** address on `vdata` (for example `10.20.2.150`) returns `Destination Host Unreachable` from the gateway `10.20.1.1`. Pinging the **firewalled** `t-data` returns nothing at all. So an attacker on one VNet can tell live hosts from empty addresses on another VNet, even though every packet to the live host is dropped: silence means "something is there", an error means "nothing is there".
+
+> **Why it happens**: before forwarding a packet, pve1 asks "who has 10.20.2.x?" with ARP. ARP is Layer 2, so the IP firewall on `t-data` does not filter it and `t-data` answers. For an empty address nobody answers, ARP gives up after about 3 seconds, and pve1 sends ICMP host-unreachable back to the sender.
+> **Think**: why did a first test with `ping -c2 -W2` miss this? (Hint: compare the wait time with the ARP timeout.)
+
+| Option | How | Tradeoff |
+|---|---|---|
+| Accept (current choice) | Nothing | The attacker must already control a machine inside a VNet; hiding the host list only slows them down |
+| Host OUT rule | Drop ICMP `host-unreachable` sent by pve1 towards `10.20.0.0/16` | Simple, but also hides real errors from legitimate clients, which makes debugging harder |
+| VNet forward firewall | Filter traffic between VNets at the routing level instead of only at each guest | Cleanest, but a bigger change to the firewall design |
+
+Revisit in the security operations phase, where a scan from inside a VNet is part of the planned tests.
