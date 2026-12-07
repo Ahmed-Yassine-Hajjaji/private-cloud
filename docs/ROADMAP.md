@@ -34,3 +34,4 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 ## Open questions
 
 - Confirm the 2026-11-27 decisions in plan.md §10 (Jenkins/GitLab CI split, single monitoring plane, SOPS alongside Vault, GitLab registry).
+- Cross-VNet host discovery via ICMP host-unreachable (found in Phase 2, see [phase-2-network.md §9](phase-2-network.md#9-known-limitation-hosts-can-be-discovered-across-networks)): accepted for now; choose a fix in phase 10.

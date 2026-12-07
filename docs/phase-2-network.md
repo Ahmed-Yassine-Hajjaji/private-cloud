@@ -262,4 +262,4 @@ From `t-app`, pinging an **empty** address on `vdata` (for example `10.20.2.150`
 | Host OUT rule | Drop ICMP `host-unreachable` sent by pve1 towards `10.20.0.0/16` | Simple, but also hides real errors from legitimate clients, which makes debugging harder |
 | VNet forward firewall | Filter traffic between VNets at the routing level instead of only at each guest | Cleanest, but a bigger change to the firewall design |
 
-Revisit in the security operations phase, where a scan from inside a VNet is part of the planned tests.
+To revisit in phase 10 (security operations): decide between the options above, then re-run the empty-address ping from a VNet to confirm the fix. Tracked in the [roadmap](ROADMAP.md#open-questions).
