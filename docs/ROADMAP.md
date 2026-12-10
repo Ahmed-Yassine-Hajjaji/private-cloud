@@ -27,7 +27,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 
 ## Hardware
 
-- 64 GB RAM installed and working at 3200 MT/s (2026-11-25); memtest **failed** on 2026-11-28 (91,281 errors around 46.1 GB, see the [journal](journal.md)); retest at JEDEC speed, then stick by stick if needed. Must pass before any VM stores real data.
+- RAM: 48 GB (3 x 16 GB) at 3200 MT/s after one faulty stick was removed; full memtest passed on 2026-12-10, see the [RAM postmortem](postmortem-ram.md). Long term: a matched kit.
 - BIOS updated to 7C56v1M2 (2026-11-25); IOMMU still verified.
 - Second SSD and backup HDD: confirm what is installed before phase 4b.
 

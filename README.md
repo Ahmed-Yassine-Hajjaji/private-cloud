@@ -67,7 +67,7 @@ Details: [architecture diagrams](docs/diagrams.md) (current host state and targe
 | Remote access | Tailscale subnet router (no public IP, no open ports) |
 | LLM (optional) | GPU passthrough, vLLM |
 
-**Hardware:** Ryzen 7 5800X3D (8 cores), 64 GB DDR4, 512 GB NVMe, RTX 4060 8 GB, behind a GL.iNet Beryl AX travel router.
+**Hardware:** Ryzen 7 5800X3D (8 cores), 48 GB DDR4, 512 GB NVMe, RTX 4060 8 GB, behind a GL.iNet Beryl AX travel router.
 
 ## Status
 
@@ -76,7 +76,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | Phase | Content | Status |
 |---|---|---|
 | 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
-| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memtest after the RAM upgrade failed at 3200 MT/s, retest at JEDEC speed pending) |
+| 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memory fault fixed 2026-12-10, see the [RAM postmortem](docs/postmortem-ram.md)) |
 | 2. Network | SDN zone, VNets, isolation tests | ✅ 2026-11-28 |
 | 2b. Remote access | Tailscale subnet router | 📌 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |
@@ -108,6 +108,7 @@ Folders such as `infra/`, `ansible/` and the API arrive with the phase that buil
 - [Architecture decision records](docs/adr/)
 - [History and lessons from version 1](docs/HISTORY.md)
 - [Lab journal](docs/journal.md)
+- [RAM postmortem](docs/postmortem-ram.md): how a faulty memory stick was found and isolated
 
 ## Security rule
 

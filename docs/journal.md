@@ -96,3 +96,10 @@ One entry per working session: what was done, what was observed (command and use
 - Plan: (1) retest with XMP/DOCP off (JEDEC default speed); if it passes, the problem is the overclock, not a stick, and the fix is a lower speed or looser timings. (2) If it still fails, test each stick alone in the same slot to find the faulty one and replace it under warranty.
 - Status: Phase 1 exit item "Memory test passed" stays open. Phases 1 and 2 remain usable for test containers that hold no real data.
 - Next action: JEDEC retest when the PC can be left alone for a few hours.
+
+## 2026-12-10 — Phase 1 follow-up: memory fault found and fixed
+- Done: retested with XMP/DOCP off (DDR4-2133), then tested each stick alone in slot A2, then the final 3-stick layout at default speed, 3600 MT/s and 3200 MT/s.
+- Observed: at 2133 the test still failed (test #3, same 46.1 GB address), so the overclock was not the cause. Alone in A2, both Corsair sticks and one HyperX stick pass; the other HyperX stick fails. With the three good sticks (HyperX in A1, Corsair in A2 and B2, B1 empty, 48 GB): full Memtest86+ pass at default speed; 3600 MT/s does not train; full pass at 3200 MT/s (XMP).
+- Problem / cause / fix: one faulty HyperX stick. Removed it; the host runs 3 x 16 GB = 48 GB at 3200 MT/s. Full write-up: [RAM postmortem](postmortem-ram.md).
+- Status: Phase 1 exit item "Memory test passed" closed.
+- Next action: re-enable Secure Boot, check the EFI boot order, warranty claim for the bad stick; then Phase 2b (remote access).

@@ -27,7 +27,7 @@ flowchart LR
   box -. Wi-Fi .- beryl
   beryl -. Wi-Fi .- laptop
 
-  subgraph pve1["pve1.home.arpa · Proxmox VE 9.3 · Ryzen 7 5800X3D, 64 GB"]
+  subgraph pve1["pve1.home.arpa · Proxmox VE 9.3 · Ryzen 7 5800X3D, 48 GB"]
     direction TB
     nic["nic1 → vmbr0<br/>192.168.8.10/24"]
     fw{{"Datacenter firewall<br/>cluster.home.fw<br/>inbound DROP<br/>management = 192.168.8.0/24"}}

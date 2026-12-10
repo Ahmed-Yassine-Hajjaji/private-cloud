@@ -174,4 +174,4 @@ Verified 2026-11-28 (see the journal entry of that date).
 - [x] Datacenter firewall enabled with the home admin network
 - [x] GPU IOMMU group recorded
 - [x] Journal entry written
-- [ ] Memory test passed after the RAM upgrade to 4 x 16 GB (added 2026-11-28; not blocking Phase 2, must pass before any VM stores real data). First run on 2026-11-28 failed at 3200 MT/s; see the journal for the retest plan
+- [x] Memory test passed after the RAM upgrade (added 2026-11-28). First run failed at 3200 MT/s; one faulty stick found and removed, full pass on 2026-12-10 with 3 x 16 GB at 3200 MT/s. See the [RAM postmortem](postmortem-ram.md)
