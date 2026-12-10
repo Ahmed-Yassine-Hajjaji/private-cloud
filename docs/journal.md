@@ -103,3 +103,10 @@ One entry per working session: what was done, what was observed (command and use
 - Problem / cause / fix: one faulty HyperX stick. Removed it; the host runs 3 x 16 GB = 48 GB at 3200 MT/s. Full write-up: [RAM postmortem](postmortem-ram.md).
 - Status: Phase 1 exit item "Memory test passed" closed.
 - Next action: re-enable Secure Boot, check the EFI boot order, warranty claim for the bad stick; then Phase 2b (remote access).
+
+## 2026-12-10 — Phase 2b: remote access with Tailscale
+- Done: Tailscale account (login with 2FA), device approval on, access policy saved **before** the host joined (`host/tailscale-policy.hujson`, `grants` syntax). Laptop (Arch) joined and was held as "Needs approval" until approved. Host installed from the signed apt repository (`tailscale 1.106.4`, plus `tailscale-archive-keyring`). `tailscale up --advertise-tags=tag:lab --advertise-routes=10.20.0.0/16 --snat-subnet-routes=false --accept-dns=false`. Laptop's Tailscale address added to the `management` IP set, an ICMP host rule and `sg-admin`; `pve-firewall compile` OK.
+- Observed: admin console shows `pve1` with `tag:lab`, "Expiry disabled", "Subnets"; its endpoints include the five VNet gateways `10.20.0-4.1`. From a phone hotspot: `tailscale ping pve1` answers `via DERP(par)` in 52 to 191 ms; SSH and the web UI work over the host's Tailscale address.
+- Problem / cause / fix: (1) `tailscale up` warned about IPv6 forwarding and UDP GRO; both left as is (IPv4-only route; GRO is a throughput tweak). (2) The hotspot connection was relayed, not direct: the carrier's NAT (CGNAT) blocks hole punching; traffic stays end-to-end encrypted, only latency suffers. (3) `ssh ahmed@pve1` hung silently: the `Host pve1` alias in `~/.ssh/config` points at 192.168.8.10, unreachable from the hotspot, and kitty's `kitten ssh` alias hid the error. `ssh` to the Tailscale IP then failed with `Permission denied (publickey)` because no Host block matched, so the lab key was not offered. Fix: a second alias `pve1-ts` with the Tailscale IP and the same key, keeping `pve1` as the LAN fallback.
+- Next action: record the negative test (port 111 must time out), then Phase 3.
+

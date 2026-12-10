@@ -78,7 +78,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | 0. Prerequisites | SSH key, repositories, domain, revoke v1 secrets | 🟡 |
 | 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memory fault fixed 2026-12-10, see the [RAM postmortem](docs/postmortem-ram.md)) |
 | 2. Network | SDN zone, VNets, isolation tests | ✅ 2026-11-28 |
-| 2b. Remote access | Tailscale subnet router | 📌 |
+| 2b. Remote access | Tailscale subnet router | ✅ 2026-12-10 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |
 | 4. Config and CI/CD | Ansible roles, GitLab CI GitOps pipeline | 📌 |
 | K1. Kubernetes | k3s, Argo CD, API Helm chart over HTTPS | 📌 |
@@ -102,7 +102,7 @@ Folders such as `infra/`, `ansible/` and the API arrive with the phase that buil
 ## Documentation
 
 - [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
-- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md)
+- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md), [2b. Remote access](docs/phase-2b-remote-access.md)
 - [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
 - [Architecture diagrams](docs/diagrams.md): what is built today and the target network
 - [Architecture decision records](docs/adr/)
