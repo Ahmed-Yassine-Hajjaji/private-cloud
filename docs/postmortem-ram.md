@@ -75,6 +75,6 @@ Alternative considered: testing two sticks at a time (halving). It needs fewer r
 ## Follow-ups
 
 - [ ] Warranty claim for the faulty HyperX stick.
-- [ ] Re-enable Secure Boot in the BIOS (turned off while testing).
-- [ ] Check that the `proxmox` entry is still first in the EFI boot order after the BIOS changes (`efibootmgr`). Windows Boot Manager jumped first after an earlier RAM change.
+- [x] Re-enable Secure Boot in the BIOS (turned off while testing). Verified 2026-12-10: `mokutil --sb-state` prints `SecureBoot enabled`.
+- [x] Check that the `proxmox` entry is still first in the EFI boot order after the BIOS changes (`efibootmgr`). Verified 2026-12-10: `BootOrder: 0004,...`, entry 0004 is `proxmox` (signed shim), and `free -h` shows 46Gi.
 - [ ] Later: replace the mixed sticks with a matched kit.

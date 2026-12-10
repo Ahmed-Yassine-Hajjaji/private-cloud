@@ -1,6 +1,8 @@
 # /etc/pve/firewall/cluster.fw -- datacenter firewall, home lab variant
 # Same as cluster.fw, but administration comes from the home LAN
 # (192.168.8.0/24) instead of the VPN (10.99.0.0/24).
+# Replace <LAPTOP_TS_IP> with your laptop's Tailscale address (`tailscale ip -4`)
+# before installing this file, or pve-firewall will refuse it.
 [OPTIONS]
 enable: 1
 policy_in: DROP
@@ -10,12 +12,14 @@ policy_out: ACCEPT
 # host SSH (22) and web UI (8006) only from these addresses.
 [IPSET management]
 192.168.8.0/24
+<LAPTOP_TS_IP> # laptop over Tailscale (phase 2b); placeholder in Git, real 100.x address on the host
 
 [RULES]
 # Host rules
 IN ACCEPT -source 10.20.3.10 -p tcp -dport 8006 # CI runner -> Proxmox API
 IN ACCEPT -source 10.20.1.10 -p tcp -dport 8006 # api-01 -> read state
 IN ACCEPT -source 192.168.8.0/24 -p icmp
+IN ACCEPT -source <LAPTOP_TS_IP> -p icmp # laptop over Tailscale
 IN ACCEPT -i vpub -p udp -dport 67 # SDN DHCP
 IN ACCEPT -i vapp -p udp -dport 67
 IN ACCEPT -i vdata -p udp -dport 67
@@ -26,6 +30,8 @@ IN ACCEPT -i vllm -p udp -dport 67
 [group sg-admin]
 IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 22
 IN ACCEPT -source 192.168.8.0/24 -p icmp
+IN ACCEPT -source <LAPTOP_TS_IP> -p tcp -dport 22 # laptop over Tailscale
+IN ACCEPT -source <LAPTOP_TS_IP> -p icmp
 
 [group sg-proxy]
 IN ACCEPT -p tcp -dport 443
