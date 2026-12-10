@@ -174,8 +174,11 @@ If a Phase 2 test container is still running, `ping` it on its `10.20.x.x` addre
 Negative test for the Tailscale policy: port 111 (rpcbind) listens on every Proxmox host, but the policy only allows 22 and 8006, so this must time out:
 
 ```bash
-nc -zv -w 5 <host Tailscale IP> 111
+nc -zv -w 5 <host Tailscale IP> 111    # blocked by both the policy and the Proxmox firewall
+nc -zv -w 5 <host Tailscale IP> 3128   # blocked by the policy only
 ```
+
+Port 111 proves that *something* blocks it, since neither layer allows it. Port 3128 (Proxmox's SPICE proxy) isolates the Tailscale layer: the Proxmox firewall allows it from the `management` set, which now contains the laptop, so only the policy can stop it. Run each command from the **laptop**: run on the host itself, the connection never leaves the machine and both checks show `open`. Control test from home: `nc -zv 192.168.8.10 3128` should connect.
 
 **SSH config note**: if `~/.ssh/config` has a `Host pve1` block with `HostName 192.168.8.10`, then `ssh pve1` still goes to the home address and simply times out on a hotspot. And `ssh <host Tailscale IP>` matches no block, so the right key is not offered (`Permission denied (publickey)`). Add a second alias rather than changing the first, so the LAN path stays as a fallback that does not depend on Tailscale:
 
@@ -197,7 +200,8 @@ Host pve1-ts
 - [x] Host tagged `lab`, only `10.20.0.0/16` advertised
 - [x] Firewall trusts the laptop's Tailscale address only, repo file updated
 - [x] Positive test from outside (hotspot): `tailscale ping`, SSH and web UI
-- [ ] Negative test recorded (port 111 refused by the policy; optional: web UI refused from another tailnet device)
+- [x] Negative tests from the laptop: ports 111 and 3128 time out (3128 proves the Tailscale policy on its own)
+- [ ] Optional: web UI refused from another tailnet device (proves the Proxmox firewall on its own)
 - [x] Journal entry written
 
 Results of the run on 2026-12-10 are in the [journal](journal.md).
