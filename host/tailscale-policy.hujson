@@ -1,0 +1,24 @@
+// Tailscale tailnet policy (admin console > Access controls > JSON editor).
+// Applied 2026-12-10, before pve1 joined the tailnet. See docs/phase-2b-remote-access.md.
+{
+  // Only an admin can put the "lab" tag on a device.
+  "tagOwners": {
+    "tag:lab": ["autogroup:admin"],
+  },
+
+  "grants": [
+    // Your devices may reach the host's SSH and web UI only.
+    {
+      "src": ["autogroup:member"],
+      "dst": ["tag:lab"],
+      "ip":  ["tcp:22", "tcp:8006"],
+    },
+    // Your devices may reach the lab networks behind the host.
+    {"src": ["autogroup:member"], "dst": ["10.20.0.0/16"], "ip": ["*"]},
+  ],
+
+  // Routes that a tag:lab device advertises are approved automatically.
+  "autoApprovers": {
+    "routes": {"10.20.0.0/16": ["tag:lab"]},
+  },
+}
