@@ -9,7 +9,7 @@ The platform needs both to create resources (VMs, network, firewall) and to conf
 
 ## Decision
 
-Terraform (bpg/proxmox provider) creates the infrastructure; Ansible configures the systems; a few versioned scripts prepare the host and the images.
+Terraform (bpg/proxmox provider) creates the infrastructure. Ansible configures the systems. A few versioned scripts prepare the host and the images.
 
 ## Consequences
 

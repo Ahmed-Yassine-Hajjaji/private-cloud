@@ -15,4 +15,4 @@ Remote access starts from inside: Tailscale (on the host or the router) for admi
 
 The home network is never directly exposed. At home, work happens on the router LAN, with a static route to 10.20.0.0/16.
 
-> Update 2026-11: the KVM is not being bought; mitigations for the missing out-of-band console are listed in [plan.md §9](../../plan.md). Tailscale remains the remote access path (phase 2b).
+> Update 2026-11: the KVM is not being bought. Mitigations for the missing out-of-band console are listed in [plan.md §9](../../plan.md). Tailscale remains the remote access path (phase 2b).

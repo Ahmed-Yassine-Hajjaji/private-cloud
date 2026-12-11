@@ -1,7 +1,7 @@
 # Datacenter firewall, line by line
 
 File: `host/cluster.home.fw` (installed on the host as `/etc/pve/firewall/cluster.fw`).
-Related: Phase 1, step 6 in [phase-1-host.md](phase-1-host.md); design reasoning in [network-design.md](network-design.md).
+Related: Phase 1, step 6 in [phase-1-host.md](phase-1-host.md). Design reasoning in [network-design.md](network-design.md).
 
 ## 0. How to read the file
 
@@ -11,7 +11,7 @@ Related: Phase 1, step 6 in [phase-1-host.md](phase-1-host.md); design reasoning
   - `ACCEPT` / `DROP` / `REJECT`: allow, silently discard, or discard with an error back.
   - Options narrow the match: `-source` (who sends), `-p` (protocol), `-dport` (destination port), `-i` (network interface it arrives on).
 - Anything after `#` is a comment for humans.
-- Rules are checked from top to bottom; the first match wins. If nothing matches, the **default policy** decides.
+- Rules are checked from top to bottom. The first match wins. If nothing matches, the **default policy** decides.
 - Each rule describes **one allowed thing**. Everything not listed falls to the default (`DROP`).
 
 ## 1. `[OPTIONS]`
@@ -57,12 +57,12 @@ A **security group** is a reusable set of rules that has a name. Defining it her
 | Group | Rules | Which VM(s) use it | What it permits and why |
 |---|---|---|---|
 | `sg-admin` | SSH (22) and ping from `192.168.8.0/24` | All VMs | Administration only from your LAN |
-| `sg-proxy` | TCP 443 from anywhere | `proxy-01` | The web console. "Anywhere" means any source that can reach it; at home that is just your LAN, since the lab has no public IP |
+| `sg-proxy` | TCP 443 from anywhere | `proxy-01` | The web console. "Anywhere" means any source that can reach it. At home that is just your LAN, since the lab has no public IP |
 | `sg-api` | TCP 8080 only from `10.20.0.10` | `api-01` | Only the proxy can call the API, not other VMs |
 | `sg-s3` | TCP 3900 from `10.20.1.0/24` and from your LAN | `s3-01` | Garage's S3 port, for the app network and for you |
-| `sg-mon` | TCP 9090 and 3100 from `10.20.0.0/16`; TCP 3000 from your LAN | `mon-01` | Prometheus and Loki receive data from every lab VM; Grafana's web page is for you only |
+| `sg-mon` | TCP 9090 and 3100 from `10.20.0.0/16`. TCP 3000 from your LAN | `mon-01` | Prometheus and Loki receive data from every lab VM. Grafana's web page is for you only |
 | `sg-llm` | TCP 8000 from your LAN and from `10.20.1.0/24` | `llm-01` (optional module) | The model server's API |
-| `sg-sec` | TCP 1514–1515 from `10.20.0.0/16`; TCP 443 from your LAN | `sec-01` (Wazuh) | Agents report in on 1514–1515; the dashboard is for you |
+| `sg-sec` | TCP 1514–1515 from `10.20.0.0/16`. TCP 443 from your LAN | `sec-01` (Wazuh) | Agents report in on 1514–1515. The dashboard is for you |
 | `sg-honeypot` | TCP 2222 from anywhere | `hp-01` | The fake SSH service is meant to be reachable. It must never be exposed on the shared flat's Internet connection |
 
 `10.20.0.0/16` covers all five lab networks (`10.20.0.x` to `10.20.4.x`).

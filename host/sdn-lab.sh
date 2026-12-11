@@ -6,7 +6,8 @@
 set -euo pipefail
 
 # Guard: do nothing if zone "lab" already exists.
-if pvesh get /cluster/sdn/zones --output-format json | grep -q '"lab"'; then
+if pvesh get /cluster/sdn/zones --output-format json | grep -q '"lab"'
+then
   echo "Zone 'lab' already exists, nothing to do." >&2
   exit 1
 fi
@@ -29,14 +30,15 @@ pvesh create /cluster/sdn/zones --type simple --zone lab --dhcp dnsmasq --ipam p
 #   vops  10.20.3.0/24   CI runner, monitoring, SIEM
 #   vllm  10.20.4.0/24   LLM VM (GPU)
 i=0
-for vnet in vpub vapp vdata vops vllm; do
+for vnet in vpub vapp vdata vops vllm
+do
   # The VNet is a virtual switch (a Linux bridge) named after it.
   pvesh create /cluster/sdn/vnets --vnet "$vnet" --zone lab
 
   # The subnet gives it an address range:
   #   --gateway   the host's own address in this network (.1)
   #   --snat 1    the host rewrites the source address of VM traffic going out
-  #   --dhcp-range  addresses handed out automatically (.100 to .200);
+  #   --dhcp-range  addresses handed out automatically (.100 to .200).
   #                 .10 to .20 stay free for fixed addresses
   #   --dhcp-dns-server  DNS server given to the VMs
   pvesh create "/cluster/sdn/vnets/$vnet/subnets" --type subnet \

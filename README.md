@@ -8,7 +8,7 @@ The project started during a summer 2026 internship and continues as a personal 
 
 ## What this project aims to demonstrate
 
-- **Infrastructure as code**: Terraform (bpg/proxmox provider) for VMs, networks and per-VM firewall rules; Ansible for configuration; versioned host and image scripts.
+- **Infrastructure as code**: Terraform (bpg/proxmox provider) for VMs, networks and per-VM firewall rules. Ansible for configuration. Versioned host and image scripts.
 - **GitOps self-service**: a small API that never touches the infrastructure directly, but opens a merge request on a Terraform variables file ([ADR-003](docs/adr/003-gitops-self-service.md)).
 - **Security by design**: least-privilege API tokens split between plan and apply, a segmented network (one VNet per trust level), default-deny firewall, key-only SSH, no secrets in Git.
 - **Kubernetes platform**: k3s, Argo CD, Helm, kube-prometheus-stack, Loki, Alertmanager to Discord, Jenkins with a blocking Trivy scan, SOPS with age.

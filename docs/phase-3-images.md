@@ -62,7 +62,7 @@ virt-customize -a debian-13.qcow2 --install qemu-guest-agent --truncate /etc/mac
 - `virt-customize` edits a disk image without booting it (it runs a small appliance VM in the background). Tradeoff: `libguestfs-tools` adds many packages to the hypervisor.
 - `--truncate /etc/machine-id`: each clone generates its own ID at first boot.
 
-Expected warnings, both harmless on Debian: `random seed could not be set`, and the `SELinux relabelling` step (Debian does not use SELinux; AlmaLinux and Rocky do).
+Expected warnings, both harmless on Debian: `random seed could not be set`, and the `SELinux relabelling` step (Debian does not use SELinux. AlmaLinux and Rocky do).
 
 Then create the VM and turn it into a template:
 
@@ -82,9 +82,9 @@ qm template 9001
 | `--pool lab` | The pool that will carry Terraform's permissions |
 | `--cpu x86-64-v2-AES` | [ADR-006](adr/006-cpu-x86-64-v2-aes.md): portable, required by RHEL 9 rebuilds |
 | `virtio`, `virtio-scsi-single` | Paravirtualized devices: fast, the guest knows it is virtual |
-| `bridge=vapp,firewall=1` | Default network for application VMs; the Proxmox firewall applies to the NIC so security groups work on every clone |
+| `bridge=vapp,firewall=1` | Default network for application VMs. The Proxmox firewall applies to the NIC so security groups work on every clone |
 | `--serial0 socket --vga serial0` | Cloud images expect a serial console |
-| `import-from=...,discard=on,ssd=1` | Copies the image into `local-lvm`; freed blocks in the VM are released in the thin pool |
+| `import-from=...,discard=on,ssd=1` | Copies the image into `local-lvm`. Freed blocks in the VM are released in the thin pool |
 | `--ide2 local-lvm:cloudinit` | The virtual CD that carries each clone's cloud-init settings |
 | `qm template` | Read-only, clone-only. The disk is renamed `base-9001-disk-0` |
 
@@ -108,8 +108,11 @@ From the laptop (`command ssh` bypasses a shell alias that could hide errors):
 
 ```bash
 command ssh -i ~/.ssh/lab_admin ops@<clone IP>
-hostname; df -h /; cloud-init status --long
-systemctl is-active qemu-guest-agent; sudo -n true && echo SUDO OK
+hostname
+df -h /
+cloud-init status --long
+systemctl is-active qemu-guest-agent
+sudo -n true && echo SUDO OK
 ```
 
 - `ops` is a role account created by cloud-init, not root and not a personal name. Login is by key only, so it has no password, and `sudo` works without one.

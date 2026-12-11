@@ -112,7 +112,7 @@ shows five interfaces with `10.20.0.1/24` to `10.20.4.1/24`. In the web UI, **Da
 > **Threat**: none in itself, but routes added by hand are easy to forget. Write down where you added it.
 > **Think**: why put the route on the laptop rather than on the router? Who else would be able to reach your lab VMs if the router had the route?
 
-Add the route on your laptop (pick your OS; Windows and macOS need an admin terminal):
+Add the route on your laptop (pick your OS. Windows and macOS need an admin terminal):
 
 | OS | Command | Survives reboot? |
 |---|---|---|
@@ -124,7 +124,7 @@ Add the route on your laptop (pick your OS; Windows and macOS need an admin term
 
 ## 4. Two throwaway test containers
 
-> **Why**: you cannot trust a network you have not tested. Two small LXC containers (lighter than VMs, ready in seconds) let you test DHCP, Internet access and isolation. They are temporary, so creating them by hand is fine; everything permanent will go through Terraform.
+> **Why**: you cannot trust a network you have not tested. Two small LXC containers (lighter than VMs, ready in seconds) let you test DHCP, Internet access and isolation. They are temporary, so creating them by hand is fine. Everything permanent will go through Terraform.
 > **Threat**: skipping tests means discovering isolation gaps after real services are running.
 > **Think**: why test with *two* machines on *different* networks, rather than one?
 
@@ -148,7 +148,7 @@ pct create 9902 local:vztmpl/<template> --hostname t-data --pool lab \
 pct start 9901 && pct start 9902
 ```
 
-`firewall=1` on the network card means the firewall *can* filter it; it does nothing until the container's own firewall is enabled (step 6).
+`firewall=1` on the network card means the firewall *can* filter it. It does nothing until the container's own firewall is enabled (step 6).
 
 **Checkpoint**:
 
@@ -159,7 +159,7 @@ pct exec 9901 -- ping -c2 1.1.1.1            # Internet works
 pct exec 9901 -- ping -c2 deb.debian.org     # DNS works
 ```
 
-Note both addresses; below they are called `<APP_IP>` and `<DATA_IP>`.
+Note both addresses. Below they are called `<APP_IP>` and `<DATA_IP>`.
 
 ## 5. Test 1: without container firewalls
 
@@ -258,7 +258,7 @@ From `t-app`, pinging an **empty** address on `vdata` (for example `10.20.2.150`
 
 | Option | How | Tradeoff |
 |---|---|---|
-| Accept (current choice) | Nothing | The attacker must already control a machine inside a VNet; hiding the host list only slows them down |
+| Accept (current choice) | Nothing | The attacker must already control a machine inside a VNet. Hiding the host list only slows them down |
 | Host OUT rule | Drop ICMP `host-unreachable` sent by pve1 towards `10.20.0.0/16` | Simple, but also hides real errors from legitimate clients, which makes debugging harder |
 | VNet forward firewall | Filter traffic between VNets at the routing level instead of only at each guest | Cleanest, but a bigger change to the firewall design |
 

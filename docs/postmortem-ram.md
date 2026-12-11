@@ -69,7 +69,7 @@ Alternative considered: testing two sticks at a time (halving). It needs fewer r
 ## What to do differently
 
 - Run a full memory test **right after any RAM change**, before booting the hypervisor for real work. A successful boot proves almost nothing about memory.
-- Avoid mixing kits. Sticks sold together are tested together; mixed kits with different rated speeds and chips make an XMP setting a gamble.
+- Avoid mixing kits. Sticks sold together are tested together. Mixed kits with different rated speeds and chips make an XMP setting a gamble.
 - Treat "it boots after adding sticks one at a time" as a warning sign, not as success.
 
 ## Follow-ups

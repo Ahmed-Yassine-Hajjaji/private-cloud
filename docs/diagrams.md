@@ -58,12 +58,12 @@ Details and checkpoints: [phase-1-host.md](phase-1-host.md), [firewall-explained
 
 ## 2. Target: the lab network (the plan)
 
-> **Part plan, part current state.** Green boxes are built and tested (the SDN zone and its five VNets exist since Phase 2). Grey boxes, including every VM and the `vk8s` network, are planned; see the [roadmap](ROADMAP.md).
+> **Part plan, part current state.** Green boxes are built and tested (the SDN zone and its five VNets exist since Phase 2). Grey boxes, including every VM and the `vk8s` network, are planned. See the [roadmap](ROADMAP.md).
 
 **What it shows.** How the single host will be split into isolated networks: one Proxmox SDN zone with one VNet per trust level (public, application, data, operations, Kubernetes, LLM), each a `/24` with its gateway at `.1` on the host, DHCP from dnsmasq, and SNAT to the Internet. The machines listed inside each VNet are the ones in the [plan](../plan.md), with their planned fixed addresses.
 
 **Why it is drawn this way.**
-- **The firewall is a single checkpoint above every VNet.** VNets are routed by the host, so isolation between them does not come from the network itself; it comes entirely from the Proxmox firewall and the `sg-*` security groups attached to each VM. Drawing every VNet behind that one hexagon makes the dependency obvious (and is why Phase 2 tests every pair with `nmap`).
+- **The firewall is a single checkpoint above every VNet.** VNets are routed by the host, so isolation between them does not come from the network itself. It comes entirely from the Proxmox firewall and the `sg-*` security groups attached to each VM. Drawing every VNet behind that one hexagon makes the dependency obvious (and is why Phase 2 tests every pair with `nmap`).
 - **Grouped by trust level, not by service type.** A compromised public proxy or honeypot in `vpub` should not see storage in `vdata`. The diagram is laid out so you can read the blast radius of each zone.
 - **No inbound path from the Internet.** The ISP box has no port forwarding, so the only way in from outside is Tailscale, which connects *outbound* and makes `pve1` a subnet router for `10.20.0.0/16`.
 
