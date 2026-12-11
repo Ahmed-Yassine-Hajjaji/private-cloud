@@ -12,7 +12,7 @@ policy_out: ACCEPT
 # host SSH (22) and web UI (8006) only from these addresses.
 [IPSET management]
 192.168.8.0/24
-<LAPTOP_TS_IP> # laptop over Tailscale (phase 2b); placeholder in Git, real 100.x address on the host
+<LAPTOP_TS_IP> # laptop over Tailscale (phase 2b). Placeholder in Git, real 100.x address on the host
 
 [RULES]
 # Host rules

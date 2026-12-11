@@ -9,7 +9,7 @@ A protected CI variable is only passed to protected branches, so a merge request
 
 ## Decision
 
-A merge request plan uses `reader@pve!ci` (read role, masked variable). Plan and apply on `main` use `terraform@pve!ci` (write role, masked and protected variable). Only the secret UUID is stored; the full token string is rebuilt inside the pipeline.
+A merge request plan uses `reader@pve!ci` (read role, masked variable). Plan and apply on `main` use `terraform@pve!ci` (write role, masked and protected variable). Only the secret UUID is stored. The full token string is rebuilt inside the pipeline.
 
 ## Consequences
 

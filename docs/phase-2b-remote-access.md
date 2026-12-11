@@ -31,7 +31,7 @@ laptop (anywhere) ──outbound──▶ Tailscale coordination ◀──outbou
 1. Create a Tailscale account by signing in with an identity provider that has 2FA turned on (GitHub or Google), or with a passkey.
 2. In the admin console, **Settings > Device management**: turn on **Device approval**, so a new device cannot join until you approve it.
 
-**Checkpoint**: account created; 2FA confirmed on the login provider; device approval on.
+**Checkpoint**: account created. 2FA confirmed on the login provider. Device approval on.
 
 ## 2. Write the access policy before adding the host
 
@@ -75,7 +75,7 @@ Save it. Tailscale validates the policy and refuses it if the syntax is wrong.
 1. Install Tailscale on the laptop from the official site and log in.
 2. Approve the laptop in the admin console (device approval is on).
 3. Note the laptop's Tailscale address: `tailscale ip -4` (it looks like `100.x.y.z`). It is called `<LAPTOP_TS_IP>` below.
-4. In the admin console, open the laptop's menu and choose **Disable key expiry** only if you accept re-logging less often; otherwise leave expiry on (safer, it forces a login every few months).
+4. In the admin console, open the laptop's menu and choose **Disable key expiry** only if you accept re-logging less often. Otherwise leave expiry on (safer, it forces a login every few months).
 
 **Checkpoint**: the laptop shows as *Connected* in the admin console.
 

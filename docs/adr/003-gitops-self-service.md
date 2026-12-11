@@ -13,4 +13,4 @@ The Go API creates nothing itself: it edits `infra/vms.auto.tfvars.json` through
 
 ## Consequences
 
-Every VM maps to a reviewed line of code; full traceability; an approval step. The trade-off is a delay between the request and the VM existing. Using JSON avoids generating HCL from Go.
+Every VM maps to a reviewed line of code. Full traceability. An approval step. The trade-off is a delay between the request and the VM existing. Using JSON avoids generating HCL from Go.

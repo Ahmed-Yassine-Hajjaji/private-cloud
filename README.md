@@ -8,7 +8,7 @@ The project started during a summer 2026 internship and continues as a personal 
 
 ## What this project aims to demonstrate
 
-- **Infrastructure as code**: Terraform (bpg/proxmox provider) for VMs, networks and per-VM firewall rules; Ansible for configuration; versioned host and image scripts.
+- **Infrastructure as code**: Terraform (bpg/proxmox provider) for VMs, networks and per-VM firewall rules. Ansible for configuration. Versioned host and image scripts.
 - **GitOps self-service**: a small API that never touches the infrastructure directly, but opens a merge request on a Terraform variables file ([ADR-003](docs/adr/003-gitops-self-service.md)).
 - **Security by design**: least-privilege API tokens split between plan and apply, a segmented network (one VNet per trust level), default-deny firewall, key-only SSH, no secrets in Git.
 - **Kubernetes platform**: k3s, Argo CD, Helm, kube-prometheus-stack, Loki, Alertmanager to Discord, Jenkins with a blocking Trivy scan, SOPS with age.
@@ -79,7 +79,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | 1. Host | Repos, admin account + 2FA, key-only SSH, firewall, IOMMU (GPU isolated) | ✅ 2026-11-28 (memory fault fixed 2026-12-10, see the [RAM postmortem](docs/postmortem-ram.md)) |
 | 2. Network | SDN zone, VNets, isolation tests | ✅ 2026-11-28 |
 | 2b. Remote access | Tailscale subnet router | ✅ 2026-12-10 |
-| 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 📌 |
+| 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 🟡 Debian 13 template built and tested 2026-12-11 |
 | 4. Config and CI/CD | Ansible roles, GitLab CI GitOps pipeline | 📌 |
 | K1. Kubernetes | k3s, Argo CD, API Helm chart over HTTPS | 📌 |
 | K2. Observability | kube-prometheus-stack, Loki, Discord alerts | 📌 |
@@ -102,7 +102,7 @@ Folders such as `infra/`, `ansible/` and the API arrive with the phase that buil
 ## Documentation
 
 - [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
-- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md), [2b. Remote access](docs/phase-2b-remote-access.md)
+- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md), [2b. Remote access](docs/phase-2b-remote-access.md), [3. Images](docs/phase-3-images.md)
 - [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
 - [Architecture diagrams](docs/diagrams.md): what is built today and the target network
 - [Architecture decision records](docs/adr/)
