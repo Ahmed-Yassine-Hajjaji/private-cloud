@@ -14,5 +14,6 @@ Each record explains one structural decision: the context, what was chosen, and 
 | [008](008-outbound-remote-access.md) | Remote access through outbound connections |
 | [009](009-proxmox-ve.md) | Proxmox VE as the virtualisation platform |
 | [010](010-terraform-and-ansible.md) | Terraform creates, Ansible configures |
+| [011](011-monitoring-vm-before-kubernetes.md) | A monitoring VM with Docker Compose before Kubernetes |
 
 Template: [000-template.md](000-template.md).
