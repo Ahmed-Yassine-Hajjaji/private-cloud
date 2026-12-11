@@ -10,7 +10,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | 2 | 1. Host | IP reservation, repos, admin + 2FA, key-only SSH, firewall, `lab` pool, IOMMU | ✅ 2026-11-28, exit checklist verified ([journal](journal.md)) |
 | 3 | 2. Network | SDN zone, VNets (add `vk8s` 10.20.5.0/24 for K1), isolation tests | ✅ 2026-11-28, five VNets; `vk8s` added with K1 |
 | 4 | 2b. Remote access | Tailscale subnet router | ✅ 2026-12-10 |
-| 5 | 3. Images and bootstrap | Templates, tokens, first local apply, internal DNS | 📌 |
+| 5 | 3. Images and bootstrap | Templates, tokens, first local apply, internal DNS | 🟡 Debian 13 template done 2026-12-11 |
 | 6 | 4. Config and CI/CD | Ansible, GitLab CI GitOps pipeline, state split | 📌 |
 | 7 | **K1. Kubernetes** | k3s 1 server + 2 agents, Ansible SSH hardening + k3s roles, Argo CD, Go API Helm chart over HTTPS | 📌 |
 | 8 | **K2. Observability** | kube-prometheus-stack, Loki, dashboards in Git, Discord alerts, dead man's switch; `mon-01` retired | 📌 |

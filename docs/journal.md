@@ -111,3 +111,9 @@ One entry per working session: what was done, what was observed (command and use
 - Negative tests (from the laptop, over the hotspot): `nc -zv -w 5 <pve1 TS IP> 111` and `... 3128` both time out. 111 is blocked by both layers; 3128 is allowed by the Proxmox `management` set, so its timeout shows the Tailscale policy works on its own. Mistake worth noting: the first 111 test was run inside the SSH session on pve1 and showed `open`, because a host connecting to its own address never goes through the tunnel.
 - Next action: Phase 3 (images and bootstrap). Optional: negative test from the phone (Proxmox firewall layer alone); LAN control test `nc -zv 192.168.8.10 3128`.
 
+
+## 2026-12-11 — Phase 3: first template (Debian 13) built and tested
+- Done: downloaded `debian-13-genericcloud-amd64.qcow2` (328 MB) and `SHA512SUMS`; `sha512sum --check --ignore-missing` → `OK`. Installed `libguestfs-tools` on the host; `virt-customize` added `qemu-guest-agent` to a copy of the image and truncated `/etc/machine-id`. Created VM 9001 (`x86-64-v2-AES`, virtio, `vapp` with firewall flag, serial console), imported the disk into `local-lvm`, added the cloud-init drive, `qm template 9001`.
+- Observed: disk renamed `base-9001-disk-0` (3 GB virtual size). Linked test clone 9101 with `ciuser ops`, the admin key and DHCP: agent answered, IP `10.20.1.101`, SSH with the lab key worked, hostname `test-debian`, root disk grown to 9.7 GB, guest agent active, passwordless sudo OK. Test clone destroyed afterwards.
+- Problem / cause / fix: `cloud-init status --long` showed `degraded done`; cause: deprecation warning for the `user:` key in the user data Proxmox generates, `errors: []`. No fix needed now; a custom snippet with `users:` would remove it.
+- Next action: monitoring VM (`mon-01`) from this template; then script the other three templates and the Terraform tokens.
