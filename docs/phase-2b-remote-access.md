@@ -111,11 +111,13 @@ tailscale up \
   --advertise-tags=tag:lab \
   --advertise-routes=10.20.0.0/16 \
   --snat-subnet-routes=false \
-  --accept-dns=false
+  --accept-dns=false \
+  --netfilter-mode=off
 ```
 
 - `--advertise-tags=tag:lab`: the host is owned by the tag, not by your user. Tagged devices also have key expiry turned off, which suits a server.
 - `--accept-dns=false`: Tailscale does not rewrite the host's DNS settings.
+- `--netfilter-mode=off`: Tailscale writes no iptables rules, so the Proxmox firewall is the only packet filter on the host. Without it, Tailscale inserts `ts-input` and `ts-forward` at the top of `INPUT` and `FORWARD` and **accepts everything that arrives on `tailscale0`** before the Proxmox rules are read. The Tailscale access policy still applies, because `tailscaled` enforces it itself. Added on 2026-12-12, see [AIOps 1, step 8](aiops-1-monitoring.md#8-restrict-mon-01s-ports-with-the-proxmox-firewall). On a host that already joined: `tailscale set --netfilter-mode=off`.
 
 It prints a login link: open it on the laptop and approve. Then approve the host in **Machines** if device approval asks.
 
@@ -174,7 +176,7 @@ If a Phase 2 test container is still running, `ping` it on its `10.20.x.x` addre
 Negative test for the Tailscale policy: port 111 (rpcbind) listens on every Proxmox host, but the policy only allows 22 and 8006, so this must time out:
 
 ```bash
-nc -zv -w 5 <host Tailscale IP> 111    # blocked by both the policy and the Proxmox firewall
+nc -zv -w 5 <host Tailscale IP> 111    # blocked by both the policy and the Proxmox firewall (the firewall only since netfilter-mode=off)
 nc -zv -w 5 <host Tailscale IP> 3128   # blocked by the policy only
 ```
 
@@ -208,5 +210,5 @@ Results of the run on 2026-12-10 are in the [journal](journal.md).
 
 ## Things to verify rather than trust
 
-- Tailscale and the Proxmox firewall both manage packet-filtering rules on the host. They normally coexist, but if something behaves strangely after step 6, run `pve-firewall status` and `tailscale status` and paste the output here.
+- Tailscale and the Proxmox firewall must not both manage packet filtering. This was verified the hard way on 2026-12-12: with Tailscale's default netfilter mode, `iptables -S FORWARD` showed `-j ts-forward` above `-j PVEFW-FORWARD`, and `ts-forward` accepted every packet from `tailscale0`. Traffic over Tailscale skipped both the host rules and every VM firewall. The 2026-12-10 result for port 111 therefore only proved the Tailscale policy. Check with `iptables -S FORWARD | head -3`: only `PVEFW-FORWARD` should appear.
 - If a direct connection is impossible from a given network, Tailscale relays the traffic: it still works, only slower. `tailscale ping` tells you which path is used.
