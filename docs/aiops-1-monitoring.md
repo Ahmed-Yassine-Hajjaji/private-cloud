@@ -4,7 +4,7 @@ Goal: give the lab eyes and a voice. One VM collects metrics and logs from the l
 
 Same format as the phase guides: each step has a *Why*, a *Threat* and a *Think* question. Every file in [`monitoring/`](../monitoring/) is the version running on mon-01. Record each checkpoint in [journal.md](journal.md).
 
-**Status (2026-12-11)**: steps 1 to 7 done. The stack runs on mon-01 and the first incident drill passed.
+**Status (2026-12-12)**: steps 1 to 8 done. The stack runs on mon-01, the first incident drill passed, and its ports are restricted by the Proxmox firewall.
 
 ## How it works
 
@@ -184,6 +184,56 @@ docker compose up -d
 
 Use `&&`, not `&`. With a single `&` the first command runs in the background and `VALID` prints whatever the result.
 
+## 8. Restrict mon-01's ports with the Proxmox firewall
+
+> **Why**: none of the web UIs has a password and Loki accepts any push. Without a firewall, any VM in any VNet could read every log, silence alerts or inject fake logs.
+> **Threat**: Docker writes its own iptables rules for published ports, and they bypass ufw or nftables **inside** the VM. The Proxmox firewall filters **outside** the VM, on the host bridge, so nothing in the VM can get around it.
+> **Think**: Prometheus listens on 9090, yet no lab VM ever needs to connect to it. Why? And why is 3100 the opposite?
+
+The `sg-mon` group in [`host/cluster.home.fw`](../host/cluster.home.fw) was written in the plan and corrected here:
+
+| Port | From | Why |
+|---|---|---|
+| 3100 (Loki) | `10.20.0.0/16` | Alloy on other lab VMs will **push** logs |
+| 3000, 9090, 9093, 12345 | LAN and the laptop's Tailscale address | Web UIs, for the admin only |
+| 9090 from the lab | removed | Prometheus **pulls** metrics, so the connection always starts from mon-01 |
+
+`sg-admin` also gained the laptop's Tailscale address. The host's `management` set only covers the **host**. Security groups are what VMs use.
+
+The VM's own firewall is turned on by [`host/mon-01.fw`](../host/mon-01.fw), installed as `/etc/pve/firewall/311.fw`. `firewall=1` on `net0` only plugs the VM into the firewall. Without this file the VM's rules stay off and everything is open.
+
+```bash
+cp /etc/pve/firewall/cluster.fw /root/cluster.fw.bak2    # on pve1, as root
+nano /etc/pve/firewall/cluster.fw                         # new sg-mon, sg-admin with the laptop
+nano /etc/pve/firewall/311.fw
+pve-firewall compile > /dev/null && echo OK
+pve-firewall restart
+```
+
+Test both directions, each from the right machine:
+
+| From | 3000, 9090, 9093, 12345 | 3100 |
+|---|---|---|
+| pve1 (source `10.20.3.1`, acts like a lab VM) | time out | open |
+| Laptop over Tailscale | open | time out |
+
+### The Tailscale bypass
+
+The first run from the laptop showed **3100 open**, although `311.fw` was correct. `tcpdump` on mon-01 showed the laptop's real Tailscale address as the source, so no NAT was involved. The cause was on the host:
+
+```
+-A FORWARD -j ts-forward
+-A FORWARD -j PVEFW-FORWARD
+-A ts-forward -i tailscale0 -j MARK --set-xmark 0x40000/0xff0000
+-A ts-forward -m mark --mark 0x40000/0xff0000 -j ACCEPT
+```
+
+Tailscale puts its own chain **first** and accepts every packet that arrives on `tailscale0`. An ACCEPT ends the evaluation, so the Proxmox VM firewall never saw Tailscale traffic. `ts-input` did the same for the host itself (`-i tailscale0 -j ACCEPT`).
+
+Fix: `tailscale set --netfilter-mode=off`. Tailscale stops writing iptables rules and the Proxmox firewall becomes the only packet filter. The Tailscale access policy still applies, because `tailscaled` enforces it itself. What is lost: Tailscale's anti-spoofing rule for `100.64.0.0/10`, which nothing on this LAN uses. Rejected alternatives: our own rule above `ts-forward` (Tailscale rewrites its chains on restart) and port rules in the Tailscale policy only (a single layer, useless for LAN and VNet traffic).
+
+After the fix, the table above held from the laptop, `ssh pve1-ts` and the Proxmox web UI still worked over Tailscale, and the Phase 2b negative tests (111 and 3128 on the host's Tailscale address) still timed out. The [Phase 2b guide](phase-2b-remote-access.md) now includes the flag.
+
 ## Results
 
 - 3 Prometheus targets UP: `prometheus`, `node`, `alertmanager`. Three rules loaded, all inactive.
@@ -201,10 +251,10 @@ Use `&&`, not `&`. With a single `&` the first command runs in the background an
 | `mapping key "image" already defined` | `alloy:` indented at the level of Loki's settings, so YAML read it as part of `loki` | Same column as the other services |
 | `promtool`: `could not find expected ':'` | The `targets` list wrapped onto its own line | One line: `- targets: ["alertmanager:9093"]` |
 | Edited `/etc/prometheus/prometheus.yml` on the VM, nothing changed | That path exists only inside the container. On the VM the file is `/opt/monitoring/prometheus/prometheus.yml` | Edit the bind-mounted file on the host side |
+| Laptop reached Loki's 3100 although `311.fw` dropped it | Tailscale's `ts-forward` chain accepts all `tailscale0` traffic before `PVEFW-FORWARD` | `tailscale set --netfilter-mode=off` (step 8) |
 
 ## Known limitations
 
-- **No firewall on mon-01's ports yet.** 9090, 9093, 3000, 3100 and 12345 are reachable from any VNet. Next: a Proxmox security group `sg-mon` that allows them only from the admin path.
 - **No TLS and no auth** on Prometheus, Loki, Alertmanager and Alloy. Acceptable on an isolated lab network, not beyond it.
 - **Docker socket** mounted in Alloy (see step 6).
 - **Created with `qm`, not Terraform.** It will be imported into Terraform state in Phase 3 (`terraform import`).
@@ -218,4 +268,4 @@ Use `&&`, not `&`. With a single `&` the first command runs in the background an
 - [x] Grafana data sources provisioned from Git with fixed uids, admin password outside Git
 - [x] Logs from journald and every container searchable in Grafana
 - [x] Alert fired and resolved in Discord during a real drill
-- [ ] Ports restricted with `sg-mon`
+- [x] Ports restricted with `sg-mon`, tested from a lab address and from the laptop
