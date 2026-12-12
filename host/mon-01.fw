@@ -1,0 +1,10 @@
+# /etc/pve/firewall/311.fw -- VM firewall of mon-01 (VM 311)
+# Only what the two groups in cluster.fw allow gets in. Everything else is dropped.
+# The VM's net0 must also carry firewall=1, or these rules are never applied.
+[OPTIONS]
+enable: 1
+policy_in: DROP
+
+[RULES]
+GROUP sg-admin
+GROUP sg-mon

@@ -44,9 +44,9 @@ IN ACCEPT -source 10.20.1.0/24 -p tcp -dport 3900
 IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 3900
 
 [group sg-mon]
-IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 9090
-IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 3100
-IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 3000
+IN ACCEPT -source 10.20.0.0/16 -p tcp -dport 3100 # lab VMs push logs to Loki
+IN ACCEPT -source 192.168.8.0/24 -p tcp -dport 3000,9090,9093,12345 # web UIs from the LAN
+IN ACCEPT -source <LAPTOP_TS_IP> -p tcp -dport 3000,9090,9093,12345 # web UIs over Tailscale
 
 # Topic 2 and 3 groups
 [group sg-llm]

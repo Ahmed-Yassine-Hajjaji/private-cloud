@@ -56,11 +56,11 @@ A **security group** is a reusable set of rules that has a name. Defining it her
 
 | Group | Rules | Which VM(s) use it | What it permits and why |
 |---|---|---|---|
-| `sg-admin` | SSH (22) and ping from `192.168.8.0/24` | All VMs | Administration only from your LAN |
+| `sg-admin` | SSH (22) and ping from `192.168.8.0/24` and from the laptop's Tailscale address | All VMs | Administration only from your LAN or your own laptop |
 | `sg-proxy` | TCP 443 from anywhere | `proxy-01` | The web console. "Anywhere" means any source that can reach it. At home that is just your LAN, since the lab has no public IP |
 | `sg-api` | TCP 8080 only from `10.20.0.10` | `api-01` | Only the proxy can call the API, not other VMs |
 | `sg-s3` | TCP 3900 from `10.20.1.0/24` and from your LAN | `s3-01` | Garage's S3 port, for the app network and for you |
-| `sg-mon` | TCP 9090 and 3100 from `10.20.0.0/16`. TCP 3000 from your LAN | `mon-01` | Prometheus and Loki receive data from every lab VM. Grafana's web page is for you only |
+| `sg-mon` | TCP 3100 from `10.20.0.0/16`. TCP 3000, 9090, 9093 and 12345 from your LAN and the laptop's Tailscale address | `mon-01` | Lab VMs push logs to Loki. Prometheus *pulls* metrics, so no VM ever needs to connect to it. The web UIs (Grafana, Prometheus, Alertmanager, Alloy) are for you only |
 | `sg-llm` | TCP 8000 from your LAN and from `10.20.1.0/24` | `llm-01` (optional module) | The model server's API |
 | `sg-sec` | TCP 1514–1515 from `10.20.0.0/16`. TCP 443 from your LAN | `sec-01` (Wazuh) | Agents report in on 1514–1515. The dashboard is for you |
 | `sg-honeypot` | TCP 2222 from anywhere | `hp-01` | The fake SSH service is meant to be reachable. It must never be exposed on the shared flat's Internet connection |

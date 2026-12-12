@@ -95,7 +95,7 @@ The detailed table is [docs/ROADMAP.md](docs/ROADMAP.md). Verified results are l
 | Path | Content |
 |---|---|
 | `monitoring/` | The mon-01 monitoring stack: Docker Compose, Prometheus rules, Loki, Alloy, Alertmanager, Grafana provisioning |
-| `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), network interfaces example, SDN zone and VNets script |
+| `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), mon-01 VM firewall, network interfaces example, SDN zone and VNets script |
 | `docs/` | Phase guides, network and firewall design, ADRs, history, roadmap, journal |
 | `plan.md` | The full architecture plan: goals, resource budget, phases, exit criteria |
 
