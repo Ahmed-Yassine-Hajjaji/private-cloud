@@ -12,6 +12,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | 4 | 2b. Remote access | Tailscale subnet router | ✅ 2026-12-10 |
 | 5 | 3. Images and bootstrap | Templates, tokens, first local apply, internal DNS | 🟡 Debian 13 template done 2026-12-11 |
 | 5b | **AIOps 1. Monitoring VM** | mon-01: Prometheus, Loki, Alloy, Grafana, Alertmanager to Discord ([ADR-011](adr/011-monitoring-vm-before-kubernetes.md)) | ✅ 2026-12-11 |
+| 5c | **AIOps 2. Energy and carbon** | Scaphandre on pve1 (Ansible), power per VM, gCO2e with French grid factors, Grafana dashboard ([guide](aiops-2-energy.md), [ADR-012](adr/012-scaphandre-on-the-host.md)) | 🟡 written and tested off the lab, not yet deployed |
 | 6 | 4. Config and CI/CD | Ansible, GitLab CI GitOps pipeline, state split | 📌 |
 | 7 | **K1. Kubernetes** | k3s 1 server + 2 agents, Ansible SSH hardening + k3s roles, Argo CD, Go API Helm chart over HTTPS | 📌 |
 | 8 | **K2. Observability** | kube-prometheus-stack, Loki, dashboards in Git, Discord alerts, dead man's switch. `mon-01` retired | 📌 |

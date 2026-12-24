@@ -15,5 +15,6 @@ Each record explains one structural decision: the context, what was chosen, and 
 | [009](009-proxmox-ve.md) | Proxmox VE as the virtualisation platform |
 | [010](010-terraform-and-ansible.md) | Terraform creates, Ansible configures |
 | [011](011-monitoring-vm-before-kubernetes.md) | A monitoring VM with Docker Compose before Kubernetes |
+| [012](012-scaphandre-on-the-host.md) | Energy measured by Scaphandre on the host, Kepler later in Kubernetes |
 
 Template: [000-template.md](000-template.md).

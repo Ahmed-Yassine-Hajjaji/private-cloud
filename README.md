@@ -81,6 +81,7 @@ Legend: ✅ done · 🟡 in progress · 📌 planned
 | 2b. Remote access | Tailscale subnet router | ✅ 2026-12-10 |
 | 3. Images and bootstrap | Cloud-image templates, tokens, first apply | 🟡 Debian 13 template built and tested 2026-12-11 |
 | AIOps 1. Monitoring VM | Prometheus, Loki, Alloy, Grafana, Alertmanager to Discord on `mon-01` | ✅ 2026-12-11 ([guide](docs/aiops-1-monitoring.md)) |
+| AIOps 2. Energy and carbon | Scaphandre on the host, watts per VM, gCO2e with French grid factors | 🟡 written and tested off the lab ([guide](docs/aiops-2-energy.md)) |
 | 4. Config and CI/CD | Ansible roles, GitLab CI GitOps pipeline | 📌 |
 | K1. Kubernetes | k3s, Argo CD, API Helm chart over HTTPS | 📌 |
 | K2. Observability | kube-prometheus-stack, Loki, Discord alerts | 📌 |
@@ -94,17 +95,18 @@ The detailed table is [docs/ROADMAP.md](docs/ROADMAP.md). Verified results are l
 
 | Path | Content |
 |---|---|
-| `monitoring/` | The mon-01 monitoring stack: Docker Compose, Prometheus rules, Loki, Alloy, Alertmanager, Grafana provisioning |
+| `monitoring/` | The mon-01 monitoring stack: Docker Compose, Prometheus rules and their tests, Loki, Alloy, Alertmanager, Grafana provisioning and dashboards |
+| `ansible/` | Playbooks and roles. First one: `energy.yml` (Scaphandre on pve1, energy rules and dashboard on mon-01) |
 | `host/` | Proxmox host configuration: datacenter firewall (home and VPN variants), mon-01 VM firewall, network interfaces example, SDN zone and VNets script |
 | `docs/` | Phase guides, network and firewall design, ADRs, history, roadmap, journal |
 | `plan.md` | The full architecture plan: goals, resource budget, phases, exit criteria |
 
-Folders such as `infra/`, `ansible/` and the API arrive with the phase that builds them.
+Folders such as `infra/` and the API arrive with the phase that builds them.
 
 ## Documentation
 
 - [Architecture plan](plan.md) and [roadmap](docs/ROADMAP.md)
-- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md), [2b. Remote access](docs/phase-2b-remote-access.md), [3. Images](docs/phase-3-images.md), [AIOps 1. Monitoring VM](docs/aiops-1-monitoring.md)
+- Phase guides: [1. Host](docs/phase-1-host.md), [2. Network](docs/phase-2-network.md), [2b. Remote access](docs/phase-2b-remote-access.md), [3. Images](docs/phase-3-images.md), [AIOps 1. Monitoring VM](docs/aiops-1-monitoring.md), [AIOps 2. Energy and carbon](docs/aiops-2-energy.md)
 - [Network design](docs/network-design.md) and [firewall explained line by line](docs/firewall-explained.md)
 - [Architecture diagrams](docs/diagrams.md): what is built today and the target network
 - [Architecture decision records](docs/adr/)
