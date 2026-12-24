@@ -1,0 +1,13 @@
+# AIOps 2: energy and carbon monitoring.
+# Run from ansible/:  ansible-playbook energy.yml --check --diff, then without --check.
+- name: Measure the host's power with Scaphandre
+  hosts: hypervisors
+  become: true
+  roles:
+    - scaphandre
+
+- name: Ship the scrape job, rules and dashboard to the monitoring stack
+  hosts: monitoring
+  become: true
+  roles:
+    - monitoring_stack

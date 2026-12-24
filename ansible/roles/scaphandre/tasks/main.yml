@@ -1,0 +1,64 @@
+# Despite the "intel" names, these drivers also serve AMD Zen since kernel 5.11:
+# intel_rapl_common is the powercap framework, intel_rapl_msr reads the CPU's energy MSRs.
+# Usually loaded automatically. Writing them down makes it explicit and survives a kernel change.
+- name: Load the RAPL powercap driver at every boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/rapl.conf
+    content: "intel_rapl_common\nintel_rapl_msr\n"
+    mode: "0644"
+  notify: Load kernel modules now
+
+- name: Load it now, before checking for the counter
+  ansible.builtin.meta: flush_handlers
+
+- name: Check that the CPU exposes a RAPL package counter
+  ansible.builtin.stat:
+    path: /sys/class/powercap/intel-rapl:0/energy_uj
+  register: scaphandre_rapl
+
+- name: Stop if there is no RAPL counter (VM, old kernel or unsupported CPU)
+  ansible.builtin.assert:
+    that: scaphandre_rapl.stat.exists
+    fail_msg: "No /sys/class/powercap/intel-rapl:0. Scaphandre can only measure on bare metal with RAPL."
+
+- name: Download the pinned Scaphandre package and verify its checksum
+  ansible.builtin.get_url:
+    url: "{{ scaphandre_deb_url }}"
+    dest: "/var/cache/scaphandre_{{ scaphandre_version }}_amd64.deb"
+    checksum: "sha256:{{ scaphandre_deb_sha256 }}"
+    mode: "0644"
+  # Also in --check, so the next task can inspect the package. A verified file in a cache folder is harmless.
+  check_mode: false
+
+- name: Install Scaphandre from the verified package
+  ansible.builtin.apt:
+    deb: "/var/cache/scaphandre_{{ scaphandre_version }}_amd64.deb"
+  notify: Restart scaphandre
+
+- name: Install the hardened systemd unit
+  ansible.builtin.template:
+    src: scaphandre.service.j2
+    dest: /etc/systemd/system/scaphandre.service
+    mode: "0644"
+  notify: Restart scaphandre
+
+- name: Enable and start Scaphandre
+  ansible.builtin.systemd_service:
+    name: scaphandre
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Apply a pending restart before the checks
+  ansible.builtin.meta: flush_handlers
+
+- name: Check that the endpoint serves host power
+  ansible.builtin.uri:
+    url: "http://{{ scaphandre_listen_address }}:{{ scaphandre_port }}/metrics"
+    return_content: true
+  register: scaphandre_metrics
+  retries: 5
+  delay: 3
+  until: "'scaph_host_power_microwatts' in scaphandre_metrics.content"
+  changed_when: false
+  when: not ansible_check_mode   # in --check nothing was installed, so there is nothing to ask yet

@@ -1,0 +1,47 @@
+# {{ ansible_managed }}
+# Scaphandre on the Proxmox host. Reads RAPL energy counters and /proc,
+# serves Prometheus metrics to mon-01 only.
+[Unit]
+Description=Scaphandre power exporter
+Documentation=https://hubblo-org.github.io/scaphandre/
+# The vops gateway address must exist before we can bind to it.
+After=network-online.target pve-cluster.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/scaphandre prometheus --address {{ scaphandre_listen_address }} --port {{ scaphandre_port }}
+Restart=on-failure
+RestartSec=10
+
+# Root is needed: since the PLATYPUS side channel (CVE-2020-8694) the kernel
+# makes energy_uj readable by root only. So we keep root but take away
+# almost everything root normally has.
+User=root
+NoNewPrivileges=yes
+# Reading other processes' /proc entries needs these two, nothing else.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Network allow-list enforced by systemd itself (eBPF on the unit's cgroup),
+# a second layer behind the Proxmox firewall.
+IPAddressDeny=any
+IPAddressAllow={{ scaphandre_allowed_clients | join(' ') }}
+# An exporter must never be able to starve the VMs it measures.
+MemoryMax=256M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target

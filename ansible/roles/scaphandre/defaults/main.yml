@@ -1,0 +1,16 @@
+# Pinned release and checksum. The checksum is what makes a download safe:
+# if GitHub, a proxy or the network ever served another file, the task fails.
+scaphandre_version: "1.0.2"
+scaphandre_deb_url: "https://github.com/hubblo-org/scaphandre/releases/download/v{{ scaphandre_version }}/scaphandre_v{{ scaphandre_version }}-deb12_amd64.deb"
+scaphandre_deb_sha256: "5c15c38e1d2f9380248a265213b4e04ef3816920210023f2f289a7dd6b5bd244"
+
+# Listen only on the vops gateway, the one address mon-01 can reach.
+# 0.0.0.0 would also expose process names and command lines on the LAN and over Tailscale.
+scaphandre_listen_address: "10.20.3.1"
+scaphandre_port: 8080
+
+# Only these addresses may connect, enforced by systemd (IPAddressAllow) on top of the Proxmox firewall.
+scaphandre_allowed_clients:
+  - 10.20.3.11/32   # mon-01, Prometheus
+  - 10.20.3.1/32    # pve1 itself, for the check at the end of the role
+  - 127.0.0.0/8     # local checks with curl

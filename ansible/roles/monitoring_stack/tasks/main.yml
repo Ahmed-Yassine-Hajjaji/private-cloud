@@ -1,0 +1,41 @@
+# Copies only what Git owns. .env and secrets/ stay on mon-01 and are never touched.
+- name: Copy the Prometheus config, rules and rule tests
+  ansible.builtin.copy:
+    src: "{{ monitoring_stack_src }}/prometheus/"
+    dest: "{{ monitoring_stack_dir }}/prometheus/"
+    mode: "0644"
+    directory_mode: "0755"
+  notify: Restart prometheus
+
+- name: Copy the Grafana provisioning and dashboards
+  ansible.builtin.copy:
+    src: "{{ monitoring_stack_src }}/grafana/"
+    dest: "{{ monitoring_stack_dir }}/grafana/"
+    mode: "0644"
+    directory_mode: "0755"
+  notify: Restart grafana
+
+- name: Copy the Compose file
+  ansible.builtin.copy:
+    src: "{{ monitoring_stack_src }}/compose.yml"
+    dest: "{{ monitoring_stack_dir }}/compose.yml"
+    mode: "0644"
+  notify: Apply compose
+
+- name: Validate the Prometheus config with promtool before any restart
+  ansible.builtin.command:
+    cmd: >-
+      docker run --rm -v {{ monitoring_stack_dir }}/prometheus:/etc/prometheus:ro
+      --entrypoint promtool {{ monitoring_stack_prometheus_image }}
+      check config /etc/prometheus/prometheus.yml
+  changed_when: false
+  check_mode: false
+
+- name: Run the recording rule unit tests
+  ansible.builtin.command:
+    cmd: >-
+      docker run --rm -v {{ monitoring_stack_dir }}/prometheus:/etc/prometheus:ro
+      -w /etc/prometheus/tests --entrypoint promtool {{ monitoring_stack_prometheus_image }}
+      test rules energy_test.yml
+  changed_when: false
+  check_mode: false

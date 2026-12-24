@@ -15,6 +15,7 @@ IN ACCEPT -p udp -dport 51820 # WireGuard
 IN ACCEPT -p tcp -dport 80 # ACME HTTP-01 challenge (host certificate)
 IN ACCEPT -source 10.20.3.10 -p tcp -dport 8006 # CI runner -> Proxmox API
 IN ACCEPT -source 10.20.1.10 -p tcp -dport 8006 # api-01 -> read state
+IN ACCEPT -source 10.20.3.11 -p tcp -dport 8080 # mon-01 -> Scaphandre power metrics (AIOps 2)
 IN ACCEPT -source 10.99.0.0/24 -p icmp
 IN ACCEPT -i vpub -p udp -dport 67 # SDN DHCP
 IN ACCEPT -i vapp -p udp -dport 67
