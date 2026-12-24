@@ -1,0 +1,71 @@
+# Unit tests for rules/energy.yml. Run from this folder:
+#   promtool test rules energy_test.yml
+# Numbers chosen so every result can be checked by hand.
+rule_files:
+  - ../rules/energy.yml
+
+evaluation_interval: 30s
+
+tests:
+  - name: host at 40 W with two VMs
+    interval: 30s
+    input_series:
+      - series: 'scaph_host_power_microwatts{job="scaphandre", instance="pve1"}'
+        values: '40000000x10'
+      - series: 'scaph_process_power_consumption_microwatts{job="scaphandre", instance="pve1", vmid="311", vm="mon-01"}'
+        values: '12000000x10'
+      - series: 'scaph_process_power_consumption_microwatts{job="scaphandre", instance="pve1", vmid="9001", vm="test"}'
+        values: '3000000x10'
+    promql_expr_test:
+      - expr: lab:host_cpu_power_watts
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:host_cpu_power_watts{instance="pve1"}'
+            value: 40
+      - expr: lab:vm_cpu_power_watts{vm="mon-01"}
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:vm_cpu_power_watts{instance="pve1", vmid="311", vm="mon-01"}'
+            value: 12
+      # 40 - (12 + 3)
+      - expr: lab:hypervisor_overhead_cpu_power_watts
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:hypervisor_overhead_cpu_power_watts{instance="pve1"}'
+            value: 25
+      # (40 + 30) / 0.85 = 82.35294...
+      - expr: lab:host_wall_power_estimate_watts
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:host_wall_power_estimate_watts{instance="pve1"}'
+            value: 82.35294117647059
+      # 82.3529 W = 0.0823529 kW, x 51.9 g/kWh = 4.2741 g per hour
+      - expr: lab:host_carbon_gco2e_per_hour{source="ademe_2024"}
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:host_carbon_gco2e_per_hour{instance="pve1", source="ademe_2024", scope="lifecycle_consumption"}'
+            value: 4.274117647058824
+      # 12 W = 0.012 kW, x 51.9 = 0.6228 g per hour
+      - expr: lab:vm_cpu_carbon_gco2e_per_hour{vm="mon-01"}
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:vm_cpu_carbon_gco2e_per_hour{instance="pve1", vmid="311", vm="mon-01", source="ademe_2024"}'
+            value: 0.6228
+      # Same host, three factors: 4.27, 2.39 and 1.61 g per hour. The source matters by 2.6x.
+      - expr: lab:host_carbon_gco2e_per_hour{source="rte_2025_direct"}
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:host_carbon_gco2e_per_hour{instance="pve1", source="rte_2025_direct", scope="direct_production"}'
+            value: 1.6141176470588239
+
+  - name: no VM running, overhead is the whole host
+    interval: 30s
+    input_series:
+      - series: 'scaph_host_power_microwatts{job="scaphandre", instance="pve1"}'
+        values: '20000000x10'
+    promql_expr_test:
+      - expr: lab:hypervisor_overhead_cpu_power_watts
+        eval_time: 2m
+        exp_samples:
+          - labels: 'lab:hypervisor_overhead_cpu_power_watts{instance="pve1"}'
+            value: 20

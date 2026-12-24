@@ -25,3 +25,39 @@ scrape_configs:
       - targets: ["alertmanager:9093"]
         labels:
           instance: mon-01
+
+  # AIOps 2: power of the whole host, measured on pve1 by Scaphandre (RAPL).
+  # 10.20.3.1 is pve1's own address on vops, so the scrape never leaves the host.
+  - job_name: scaphandre
+    static_configs:
+      - targets: ["10.20.3.1:8080"]
+        labels:
+          instance: pve1
+    metric_relabel_configs:
+      # 1. Keep only the power series. Scaphandre also exports memory, disk and
+      #    load metrics that node-exporter already covers.
+      - source_labels: [__name__]
+        regex: scaph_(host_power_microwatts|host_energy_microjoules|socket_power_microwatts|process_power_consumption_microwatts|self_memory_bytes)
+        action: keep
+      # 2. Proxmox starts each VM as "/usr/bin/kvm -id 311 -name mon-01,debug-threads=on ...".
+      #    Scaphandre glues the arguments together without spaces, so the label reads
+      #    "/usr/bin/kvm-id311-namemon-01,debug-threads=on...". Pull out the VM id and name.
+      #    (Scaphandre's own --qemu flag looks for libvirt's "guest=" and finds nothing on Proxmox.)
+      - source_labels: [cmdline]
+        regex: '\S*kvm-id(\d+)-name([^,]+),.*'
+        target_label: vmid
+        replacement: "$1"
+      - source_labels: [cmdline]
+        regex: '\S*kvm-id(\d+)-name([^,]+),.*'
+        target_label: vm
+        replacement: "$2"
+      # 3. Drop every per-process series that is not a VM. A host runs hundreds of
+      #    short-lived processes, one series each: high cardinality for no use.
+      #    Their power is not lost: it is in the host total.
+      - source_labels: [__name__, vmid]
+        regex: scaph_process_power_consumption_microwatts;
+        action: drop
+      # 4. The command line can hold secrets and changes the series identity at every
+      #    VM restart (new pid). vmid and vm are enough.
+      - regex: cmdline|pid|exe
+        action: labeldrop

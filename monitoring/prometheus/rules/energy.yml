@@ -1,0 +1,59 @@
+# AIOps 2: from microwatts to grams of CO2e.
+# Dashboards and alerts use these lab:* series, never the raw scaph_* names,
+# so the exporter can be swapped (Kepler, a smart plug) without touching them.
+groups:
+  - name: energy
+    rules:
+      # --- Measured: CPU package power from RAPL (cores, caches, memory controller).
+      - record: lab:host_cpu_power_watts
+        expr: sum by (instance) (scaph_host_power_microwatts) / 1e6
+
+      - record: lab:vm_cpu_power_watts
+        expr: sum by (instance, vmid, vm) (scaph_process_power_consumption_microwatts) / 1e6
+
+      # Host processes that are not VMs: pmxcfs, pvestatd, the firewall, ZFS, Scaphandre itself.
+      - record: lab:hypervisor_overhead_cpu_power_watts
+        # "or ... * 0" keeps the series alive when no VM runs (an empty sum would remove it).
+        expr: >-
+          lab:host_cpu_power_watts
+          - on (instance) (sum by (instance) (lab:vm_cpu_power_watts) or lab:host_cpu_power_watts * 0)
+
+      # --- Estimated: what the wall socket sees.
+      # RAPL misses the motherboard, RAM, SSD, GPU, fans and the PSU's own losses.
+      # baseline 30 W and efficiency 0.85 are ESTIMATES for this PC at low load.
+      # Replace them with a smart plug reading (see docs/aiops-2-energy.md, step 6).
+      - record: lab:host_wall_power_estimate_watts
+        expr: (lab:host_cpu_power_watts + 30) / 0.85
+
+      # --- Grid carbon intensity in France, gCO2e per kWh consumed.
+      # One series per source, so the dashboard can show how much the choice matters.
+      - record: lab:grid_carbon_intensity_gco2e_per_kwh
+        expr: vector(51.9)
+        labels:
+          source: ademe_2024
+          scope: lifecycle_consumption   # Base Empreinte average mix, includes upstream and grid losses
+      - record: lab:grid_carbon_intensity_gco2e_per_kwh
+        expr: vector(29)
+        labels:
+          source: rte_2025_lca
+          scope: lifecycle_production    # RTE Bilan electrique 2025, life cycle of French generation
+      - record: lab:grid_carbon_intensity_gco2e_per_kwh
+        expr: vector(19.6)
+        labels:
+          source: rte_2025_direct
+          scope: direct_production       # RTE, combustion only
+
+      # --- Carbon rates. W / 1000 = kW, and kW x g/kWh = g per hour.
+      - record: lab:host_carbon_gco2e_per_hour
+        expr: >-
+          lab:host_wall_power_estimate_watts / 1000
+          * on () group_right (instance) lab:grid_carbon_intensity_gco2e_per_kwh
+
+      # Many VMs x many sources would be many-to-many, which PromQL refuses.
+      # So the per-VM series uses the reference factor only. The dashboard can redo it for any source.
+      - record: lab:vm_cpu_carbon_gco2e_per_hour
+        expr: >-
+          lab:vm_cpu_power_watts / 1000
+          * on () group_left () lab:grid_carbon_intensity_gco2e_per_kwh{source="ademe_2024"}
+        labels:
+          source: ademe_2024
