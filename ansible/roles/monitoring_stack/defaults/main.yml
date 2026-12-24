@@ -1,0 +1,5 @@
+# Where the Compose project lives on mon-01 (AIOps 1 step 3).
+monitoring_stack_dir: /opt/monitoring
+# The repository's monitoring/ folder, next to ansible/.
+monitoring_stack_src: "{{ playbook_dir }}/../monitoring"
+monitoring_stack_prometheus_image: prom/prometheus:v3.17.0
