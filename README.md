@@ -14,43 +14,35 @@ The project started during a summer 2026 internship and continues as a personal 
 - **Kubernetes platform**: k3s, Argo CD, Helm, kube-prometheus-stack, Loki, Alertmanager to Discord, Jenkins with a blocking Trivy scan, SOPS with age.
 - **Engineering discipline**: architecture decision records, an audit of version 1 (22 findings) that shaped this design, a lab journal, and an exit checklist before each phase moves on.
 
-## Target architecture
+## What is built today
 
-This is the planned end state, not what is deployed today.
+![Architecture diagram: an admin laptop reaches the Proxmox host pve1 through a travel router on the LAN, or through Tailscale from outside. The host firewall drops everything except SSH and the web UI from the management set. One VM, mon-01, runs in the SDN zone, cloned from a Debian 13 template. The other lab VMs are planned.](docs/diagrams/pve1-today.png)
 
-```mermaid
-flowchart TB
-  user([User]) -->|HTTPS| proxy
-  admin([Admin laptop]) -->|SSH, web UI, Tailscale| pve
-  subgraph pve[Proxmox VE 9 host: gateways, NAT, firewall, DHCP]
-    subgraph vpub[vpub 10.20.0.0/24]
-      proxy[proxy-01<br/>Caddy + console]
-    end
-    subgraph vapp[vapp 10.20.1.0/24]
-      api[api-01<br/>Go API]
-      vms[vm-*<br/>client VMs]
-    end
-    subgraph vdata[vdata 10.20.2.0/24]
-      s3[s3-01<br/>Garage S3]
-    end
-    subgraph vops[vops 10.20.3.0/24]
-      ci[ci-01<br/>GitLab runner]
-    end
-    subgraph vk8s[vk8s 10.20.5.0/24]
-      k3s[k3s-01..03<br/>Argo CD, Prometheus,<br/>Loki, Jenkins]
-    end
-    subgraph vllm[vllm 10.20.4.0/24]
-      llm[llm-01<br/>RTX 4060, vLLM<br/>optional]
-    end
-  end
-  gitlab[(GitLab<br/>repo, CI, Terraform state)]
-  ci <-->|pipelines| gitlab
-  api -->|merge request| gitlab
-  proxy --> api
-  k3s -.->|Argo CD sync| gitlab
-```
+The host firewall only guards pve1's own services, SSH and the web UI. Traffic to a VM is routed past it and is filtered by that VM's own firewall instead, which is why mon-01 has one. Tailscale connects outbound, so the ISP box needs no open port. The VMs in the dashed card come with the phases in [Status](#status).
 
-Details: [architecture diagrams](docs/diagrams.md) (current host state and target network, with the reasoning behind each), [network design](docs/network-design.md) and the full [plan](plan.md).
+### Networks
+
+![Network map: the admin laptop reaches the lab through the travel router at home or through Tailscale from outside. pve1 routes 10.20.0.0/16 to five VNets, vpub, vapp, vdata, vops and vllm, each a /24 with its gateway at .1. Only mon-01 on vops runs today, and vk8s 10.20.5.0/24 is planned.](docs/diagrams/lab-network-vnets.png)
+
+Each trust level gets its own VNet, so a compromised public proxy in `vpub` would still have to get past a firewall rule to reach storage in `vdata`. The laptop reaches the VNets through a static route to pve1 at home, or through the `10.20.0.0/16` route pve1 advertises on Tailscale. Reasons and alternatives for each choice are in the [network design](docs/network-design.md).
+
+### Firewall
+
+![Firewall test diagram: with its guest firewall on, t-data on vdata answers ping from the admin laptop on the home LAN, allowed by sg-admin, while ping and nmap from t-app on vapp are dropped. Before the firewall was on, both got through.](docs/diagrams/vnet-isolation-test.png)
+
+The Phase 2 test showed that VNets alone isolate nothing: pve1 routes between them, and a container on `vapp` pinged one on `vdata` until the guest firewall was turned on. Every VM therefore runs with `policy_in: DROP` and only the `sg-*` groups it needs.
+
+![Firewall diagram for mon-01: the admin laptop, on the home LAN or Tailscale, reaches the web UIs of Grafana, Prometheus, Alertmanager and Alloy but is dropped on Loki's port 3100. A lab source on vops reaches Loki on 3100 but is dropped on the web UIs.](docs/diagrams/mon-01-firewall.png)
+
+On mon-01, `sg-mon` opens the web UIs to the admin and Loki's push port to the lab, and nothing else. Both sides were tested. The first test showed that Tailscale's own iptables chains let its traffic skip the Proxmox firewall, which `tailscale set --netfilter-mode=off` fixed. The full story is in the [lab journal](docs/journal.md).
+
+### Monitoring
+
+![Data-flow diagram of mon-01: Alloy pushes the journal and Docker logs to Loki, Prometheus pulls node-exporter every 30 seconds and sends alerts to Alertmanager, which notifies a Discord channel. Grafana queries Loki and Prometheus for the admin's browser. Scraping Scaphandre on pve1 and logs from other lab VMs are planned.](docs/diagrams/mon-01-data-flow.png)
+
+The arrows show who opens each connection, which is what the firewall has to allow. Prometheus pulls, so no other VM needs to reach port 9090. Alloy pushes, so Loki's 3100 is the one port the lab can reach. Setup and the first incident drill are in the [AIOps 1 guide](docs/aiops-1-monitoring.md).
+
+The planned end state, with the Kubernetes platform and the self-service API, is described in the [plan](plan.md) and the [architecture diagrams](docs/diagrams.md). The [network design](docs/network-design.md) has the reasoning behind each network choice.
 
 ## Planned tech stack
 
